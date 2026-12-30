@@ -71,6 +71,14 @@ body:not(.promo) .kecil{animation:masuk .7s ease-out .35s backwards}
 @keyframes masuk{from{opacity:0;transform:translateX(60px)}}
 @keyframes denyut{50%{box-shadow:inset 0 0 26px #ff4d6daa}}
 @keyframes kilau{60%,100%{transform:translateX(100%)}}
+#jp{font-size:32px!important;margin-bottom:6px!important}
+#cards .card{position:relative;overflow:hidden;height:56px;padding:3px 14px 0 18px;border:1px solid #ff4d6d;border-left-width:5px}
+#cards .card strong,#cards .card small{display:block;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cards .card strong{font-size:25px;line-height:29px}#cards .card small{font-size:18px;line-height:21px;color:var(--perak)}
+#cards .card::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ff4d6d55 50%,transparent 65%);transform:translateX(-100%);animation:kilau 3s ease-in-out infinite}
+body:not(.promo) #cards .card{animation:masuk .7s ease-out backwards,denyut 2s ease-in-out .7s infinite}
+body:not(.promo) #cards .card:nth-child(2){animation-delay:.2s,.9s}
+body:not(.promo) #cards .card:nth-child(3){animation-delay:.4s,1.1s}
 </style></head><body>
 <div id="bg"><div class="arch" style="display:none;left:1170px"></div><div class="arch" style="display:none;left:1310px"></div><div class="arch" style="display:none;left:1450px"></div></div>
 <div id="sapu"></div><div id="promo"><h1>Joki JAYY Wuthering Waves</h1><p>Farm Astrite, quest, eksplorasi, dan Tower of Adversity</p><em>Order lewat DM, link ada di bio</em></div>
@@ -124,9 +132,14 @@ function render(){
     if(!q.length) $("list").append(el("small","","Slot kosong, DM untuk order"));
   }
   const hal = Math.max(1,Math.ceil(p.length/3)), mulai=(halaman%hal)*3;
-  $("cards").replaceChildren(...p.slice(mulai,mulai+3).map(d=>{
-    const c=el("div","card"); c.append(el("strong","",d.nama), el("small","",d.layanan)); return c;}));
-  if(!p.length) $("cards").append(el("small","","Belum ada joki yang berjalan"));
+  const tampil = p.slice(mulai,mulai+3);
+  const kunciKerja = JSON.stringify(tampil.map(d=>[d.nama,d.layanan]));
+  if(kunciKerja !== window.kunciKerja){   // animasi hanya diulang kalau isinya berganti
+    window.kunciKerja = kunciKerja;
+    $("cards").replaceChildren(...tampil.map(d=>{
+      const c=el("div","card"); c.append(el("strong","",d.nama), el("small","",d.layanan)); return c;}));
+    if(!p.length) $("cards").append(el("small","","Belum ada joki yang berjalan"));
+  }
 }
 window.terima = res => {
   if(res.status==="error"){ $("info").textContent="Gagal membaca sheet, cek nama tab dan akses"; return; }
