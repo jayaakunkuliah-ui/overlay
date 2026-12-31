@@ -124,6 +124,9 @@ html,body,#bg{background:#17100e!important}
 #latar{-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
 h2,#jp{color:#f0ddb8!important}.petal{background:#d9481f}
 h1{font-size:36px!important}
+.besar b,.besar strong,#cards .card strong{animation:none}
+h2,#jp{filter:none!important}
+.petal{will-change:transform}
 </style></head><body>
 <div id="bg"><div class="arch" style="display:none;left:1170px"></div><div class="arch" style="display:none;left:1310px"></div><div class="arch" style="display:none;left:1450px"></div></div>
 <div id="sapu"></div><div id="promo"><h1>Jayy Joki Silver Palace</h1><p>Quest story, farming harian, dan eksplorasi</p><em>Order lewat DM, link ada di bio</em></div>
@@ -212,7 +215,7 @@ function ambil(){
   s.onerror=()=>{$("info").textContent="Koneksi ke sheet gagal, mencoba lagi";s.remove()};
   document.body.append(s);
 }
-for(let i=0;i<14;i++){const k=el("div","petal");k.style.left=(1180+Math.random()*460)+"px";
+for(let i=0;i<7;i++){const k=el("div","petal");k.style.left=(1180+Math.random()*460)+"px";
   k.style.animationDuration=(9+Math.random()*9)+"s";k.style.animationDelay=-Math.random()*15+"s";document.body.append(k)}
 const DETIK_ANTRIAN = Math.max(3,+Q.get("antri")||15), DETIK_PROMO = Math.max(3,+Q.get("dpromo")||8);
 function ganti(){
@@ -229,7 +232,7 @@ setInterval(()=>{halaman++;render()}, 8000);
   const img=$("anna"); if(!img) return;
   const mulai=()=>{
     const c=document.createElement("canvas"); c.width=440; c.height=300;
-    const gl=c.getContext("webgl",{preserveDrawingBuffer:true}); if(!gl) return;
+    const gl=c.getContext("webgl",{antialias:false,powerPreference:"low-power"}); if(!gl) return;
     const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
     const pr=gl.createProgram();
     gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
@@ -251,7 +254,8 @@ setInterval(()=>{halaman++;render()}, 8000);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
     gl.uniform1f(gl.getUniformLocation(pr,"tinggi"),408*img.naturalHeight/img.naturalWidth);
     const t=gl.getUniformLocation(pr,"t");
-    const gambar=ms=>{gl.uniform1f(t,ms/1000);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(gambar)};
+    let akhir=-99;
+    const gambar=ms=>{requestAnimationFrame(gambar); if(ms-akhir<40) return; akhir=ms; gl.uniform1f(t,ms/1000);gl.drawArrays(gl.TRIANGLES,0,3)};
     c.id="anna"; c.style.objectPosition="0 0"; img.replaceWith(c); gambar(0);
   };
   img.complete ? mulai() : img.addEventListener("load",mulai);
