@@ -14,9 +14,21 @@ input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor
 #cd-pratinjau{display:block;width:100%;max-width:640px;aspect-ratio:4/3;border:1px solid #555;background:#000}
 #cd-saklar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
 #cd-saklar button{margin:0;font-weight:700;font-size:18px;padding:14px 26px;border:0;border-radius:4px;color:#fff}#cd-on{background:#c4213f}#cd-off{background:#4a4350}
+/* banner beta test */
+#bt-atas{position:sticky;top:0;z-index:5;background:#17131a;padding-bottom:6px}
+#bt-geser{overflow-x:auto;border:1px solid #555;background:#000}
+#bt-kotak{width:max(100%,820px);aspect-ratio:1920/300;overflow:hidden}
+#bt-pratinjau{display:block;width:1920px;height:300px;border:0;transform-origin:0 0;pointer-events:none}
+#bt-status{margin:6px 0 0;color:#b9e9f5;min-height:1.3em}
+.baris{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;border:0}.baris legend{padding:0;margin-bottom:6px}
+.baris button{margin:0;background:#241e28;color:#ddd;border:1px solid #666;border-radius:4px;font-size:15px}
+.baris button[aria-pressed=true]{background:#1463b0;border-color:#8becff;color:#fff;font-weight:700}
+#bt-saklar button{font-weight:700;font-size:18px;padding:14px 22px}
+.poin{display:grid;grid-template-columns:auto 1fr;gap:4px 8px}.poin span{grid-column:1/-1}.poin select{width:auto;margin:0}.poin input{margin:0!important}
+#k-beta output{float:right;color:#b9e9f5}
 </style></head><body>
 <h1>Control Overlay Joki</h1>
-<nav id="kategori"><button type="button" data-k="antrian">Overlay antrian</button><button type="button" data-k="countdown">Countdown istirahat</button></nav>
+<nav id="kategori"><button type="button" data-k="antrian">Overlay antrian</button><button type="button" data-k="countdown">Countdown istirahat</button><button type="button" data-k="beta">Banner beta test</button></nav>
 <section id="k-antrian">
 
 <div id="tab"><button type="button" data-f="index.html">Wuthering Waves</button><button type="button" data-f="silver-palace.html">Silver Palace</button></div>
@@ -62,6 +74,37 @@ input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor
 <button id="cd-salin">Salin link</button><button id="cd-dengar">Dengar SFX</button><button id="cd-coba">Coba 3-2-1</button>
 <p><small>Tempel link di atas ke Browser Source OBS (1440x1080). Setelah itu tombol ON/OFF bisa ditekan dari HP atau PC, asal kode sambungannya sama. Jangan bagikan link ini, karena pemegang kode bisa menekan ON/OFF.</small></p>
 </section>
+<section id="k-beta" hidden>
+<div id="bt-atas">
+<div id="bt-geser"><div id="bt-kotak"><iframe id="bt-pratinjau" title="Pratinjau banner beta test"></iframe></div></div>
+<p id="bt-status" role="status">Perubahan otomatis dikirim ke overlay</p>
+</div>
+<div class="baris" id="bt-saklar"><button type="button" data-t="1">Tampilkan</button><button type="button" data-t="0">Sembunyikan</button></div>
+<fieldset class="baris" id="bt-sorot"><legend>Sorot karakter</legend><button type="button" data-s="auto">Otomatis</button><button type="button" data-s="1"></button><button type="button" data-s="2"></button><button type="button" data-s="3"></button><button type="button" data-s="semua">Semua</button></fieldset>
+<form id="bt-f" class="grid" autocomplete="off">
+<label>Judul<input name="judul" maxlength="40" placeholder="Beta Test WuWa"></label>
+<label>Subjudul<input name="sub" maxlength="80"></label>
+<div class="poin"><span>Disclaimer 1</span><select name="t1" aria-label="Tanda disclaimer 1"><option value="x" selected>❌</option><option value="v">✅</option><option value="-">Sembunyikan</option></select><input name="d1" maxlength="24" aria-label="Tulisan disclaimer 1" placeholder="Endgame"></div>
+<div class="poin"><span>Disclaimer 2</span><select name="t2" aria-label="Tanda disclaimer 2"><option value="x" selected>❌</option><option value="v">✅</option><option value="-">Sembunyikan</option></select><input name="d2" maxlength="24" aria-label="Tulisan disclaimer 2" placeholder="Tes damage"></div>
+<div class="poin"><span>Disclaimer 3</span><select name="t3" aria-label="Tanda disclaimer 3"><option value="x">❌</option><option value="v" selected>✅</option><option value="-">Sembunyikan</option></select><input name="d3" maxlength="24" aria-label="Tulisan disclaimer 3" placeholder="Hanya review"></div>
+<label>Nama karakter 1<input name="n1" maxlength="16" placeholder="Amethyst"></label>
+<label>Nama karakter 2<input name="n2" maxlength="16" placeholder="Anna"></label>
+<label>Nama karakter 3<input name="n3" maxlength="16" placeholder="Lucielle"></label>
+<label>Label di samping judul<select name="label"><option value="1">Logo dan tulisan</option><option value="logo">Logo saja</option><option value="teks">Tulisan saja</option><option value="0">Sembunyikan</option></select></label>
+<label>Tulisan label<input name="mode" maxlength="24" placeholder="Tune Concord"></label>
+<label>Warna tema<input type="color" name="warna" value="#43d9f5"></label>
+<label>Lama sorotan per karakter (detik)<input type="number" name="lama" min="2" max="60" step="0.5" value="4"></label>
+<label>Kibasan rambut <output></output><input type="range" name="rambut" min="0" max="2" step="0.1" value="1"></label>
+<label>Jarak antar kedip <output></output><input type="range" name="jedakedip" min="2" max="12" step="0.5" value="4"></label>
+<label>Kecepatan kedip <output></output><input type="range" name="lajukedip" min="0.5" max="1.5" step="0.1" value="1"></label>
+<label><input type="checkbox" name="kedip" checked> Mata berkedip</label>
+<label><input type="checkbox" name="butir" checked> Butiran es jatuh</label>
+<label><input type="checkbox" name="serpih" checked> Serpihan es saat disorot</label>
+</form>
+<label>Link untuk OBS / TikTok LIVE Studio <small>(tetap, cukup dipasang sekali)</small><input id="bt-link" readonly></label>
+<button type="button" id="bt-salin">Salin link</button><button type="button" id="bt-kirim">Kirim ulang</button><button type="button" id="bt-ulang">Reset ke bawaan</button>
+<p><small>Pasang link sebagai source 1920x300, sekali saja. Kode sambungannya diatur di Countdown istirahat. Jangan bagikan link ini, karena pemegang kode bisa mengubah banner.</small></p>
+</section>
 <script src="mqtt.min.js"></script><script src="sambung.js"></script><script src="sfx.js"></script>
 <script>
 // satu sambungan untuk semua kategori, dengan jawaban dari overlay
@@ -69,7 +112,7 @@ const pusat=(()=>{
   let jalur, kode="", tunggu={};
   const pasang=k=>{
     if(k===kode||!/^[a-z0-9]{8,40}$/i.test(k)) return; kode=k; jalur?.tutup(); jalur=bukaJalur(k);
-    for(const s of ["cd","ww","sp"]) jalur.dengar(s+"-ack",a=>tunggu[s]?.(a.id));
+    for(const s of ["cd","ww","sp","bt"]) jalur.dengar(s+"-ack",a=>tunggu[s]?.(a.id));
   };
   return {pasang, async kirim(s,o,lapor){
     lapor("mengirim..."); let dijawab=false;
@@ -195,15 +238,76 @@ addEventListener("resize",skala); skala(); pilih(baca("tabAktif")||"index.html")
 </script>
 <script>
 (()=>{
+const $=id=>document.getElementById(id), f=$("bt-f"), F=f.elements, p=$("bt-pratinjau"), kode=document.querySelector("[name=kode]");
+const NAMA=["Amethyst","Anna","Lucielle"], TANDA=["x","x","v"];
+const baca=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, tulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const nilai=e=>e.type==="checkbox"?e.checked:e.value;
+f.reset(); const asal=Object.fromEntries([...F].filter(e=>e.name).map(e=>[e.name,nilai(e)]));
+let keadaan={sorot:"auto",tampil:"1"};
+function muat(d){
+  f.reset(); keadaan={sorot:d?.sorot||"auto",tampil:d?.tampil||"1"};
+  if(d) for(const e of F){const v=d[e.name]; if(e.name&&v!==undefined) e.type==="checkbox"?e.checked=v:e.value=v}
+}
+function parameter(){   // hanya yang berbeda dari bawaan yang dikirim
+  const q=new URLSearchParams();
+  for(const k of ["judul","sub","n1","n2","n3","mode"]){const v=F[k].value.trim(); if(v) q.set(k,v)}
+  TANDA.forEach((t,i)=>{const j=F["t"+(i+1)].value, d=F["d"+(i+1)].value.trim(); if(j==="-") q.set("d"+(i+1),"-"); else if(d||j!==t) q.set("d"+(i+1),j+d)});
+  for(const k of ["label","lama","rambut","jedakedip","lajukedip"]) if(F[k].value&&F[k].value!==asal[k]) q.set(k,F[k].value);
+  for(const k of ["kedip","butir","serpih"]) if(!F[k].checked) q.set(k,"0");
+  if(F.warna.value!==asal.warna) q.set("warna",F.warna.value.slice(1));
+  if(keadaan.sorot!=="auto") q.set("sorot",keadaan.sorot); if(keadaan.tampil==="0") q.set("tampil","0");
+  return q.toString();
+}
+let siap=false, tunda, nomor=0;
+function perbarui(){
+  const n=NAMA.map((x,i)=>F["n"+(i+1)].value.trim()||x);
+  F.sub.placeholder=`Review ${n[0]} bareng ${n[1]} dan ${n[2]}`;
+  for(const b of $("bt-sorot").querySelectorAll("button")){const i="123".indexOf(b.dataset.s); if(i>=0) b.textContent=n[i]; b.setAttribute("aria-pressed",b.dataset.s===keadaan.sorot)}
+  for(const b of $("bt-saklar").children) b.setAttribute("aria-pressed",b.dataset.t===keadaan.tampil);
+  for(const [k,s] of [["rambut","x"],["jedakedip"," detik"],["lajukedip","x"]]) F[k].closest("label").querySelector("output").textContent=F[k].value.replace(".",",")+s;
+  $("bt-link").value=new URL("beta-test.html?kode="+kode.value.trim(),location.href).href;
+  if(siap) p.contentWindow.postMessage({q:parameter()},"*");
+}
+function kirim(){
+  clearTimeout(tunda); tunda=0; const no=++nomor;
+  pusat.kirim("bt",{id:Date.now(),q:parameter()},t=>{if(no===nomor) $("bt-status").textContent="Pengaturan "+t});
+}
+function berubah(langsung){
+  tulis("preset:beta",{...Object.fromEntries([...F].filter(e=>e.name).map(e=>[e.name,nilai(e)])),...keadaan}); perbarui();
+  if(langsung) return kirim();
+  $("bt-status").textContent="Menunggu selesai mengubah..."; clearTimeout(tunda); tunda=setTimeout(kirim,1000);
+}
+// di layar kecil, pratinjau digeser ke bagian yang sedang diatur
+const lihat=kanan=>$("bt-geser").scrollTo({left:kanan?9999:0,behavior:"smooth"});
+f.addEventListener("input",()=>berubah(false));
+f.addEventListener("focusin",e=>lihat(/^(n\d|lama|rambut|kedip|jedakedip|lajukedip|serpih)$/.test(e.target.name)));
+f.addEventListener("submit",e=>e.preventDefault());
+kode.addEventListener("input",perbarui);
+for(const b of $("bt-sorot").querySelectorAll("button")) b.onclick=()=>{keadaan.sorot=b.dataset.s; lihat(true); berubah(true)};
+for(const b of $("bt-saklar").children) b.onclick=()=>{keadaan.tampil=b.dataset.t; berubah(true)};
+$("bt-kirim").onclick=kirim;
+$("bt-ulang").onclick=()=>{try{localStorage.removeItem("preset:beta")}catch(e){} muat(null); berubah(true)};
+$("bt-salin").onclick=()=>{kirim(); $("bt-link").select(); navigator.clipboard?.writeText($("bt-link").value).catch(()=>document.execCommand("copy")); $("bt-salin").textContent="Tersalin"; setTimeout(()=>$("bt-salin").textContent="Salin link",1500)};
+// pratinjau hanya dimuat saat kategorinya dibuka, supaya HP tidak berat
+addEventListener("kategori",e=>{
+  if(e.detail!=="beta"){ if(tunda) kirim(); siap=false; p.onload=null; if(p.src) p.removeAttribute("src"); return }
+  p.onload=()=>{siap=true; perbarui()}; p.src="beta-test.html?preview=1&"+parameter(); skala();
+});
+const skala=()=>p.style.transform=`scale(${$("bt-kotak").clientWidth/1920})`;
+addEventListener("resize",skala); muat(baca("preset:beta")); perbarui();
+})();
+</script>
+<script>
+(()=>{
   const buka=k=>{
     for(const b of document.querySelectorAll("#kategori button")){
       const ya=b.dataset.k===k; b.className=ya?"aktif":""; document.getElementById("k-"+b.dataset.k).hidden=!ya;
     }
     try{localStorage.setItem("kategori",k)}catch(e){}
-    history.replaceState(null,"","#"+k); dispatchEvent(new Event("resize"));
+    history.replaceState(null,"","#"+k); dispatchEvent(new CustomEvent("kategori",{detail:k})); dispatchEvent(new Event("resize"));
   };
   for(const b of document.querySelectorAll("#kategori button")) b.onclick=()=>buka(b.dataset.k);
   let k=location.hash.slice(1); try{k=k||localStorage.getItem("kategori")}catch(e){}
-  buka(k==="countdown"?k:"antrian");
+  buka(["countdown","beta"].includes(k)?k:"antrian");
 })();
 </script></body></html>
