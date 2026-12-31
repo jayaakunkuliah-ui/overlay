@@ -60,6 +60,25 @@ input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor
 <button id="cd-salin">Salin link</button><button id="cd-coba">Coba 3-2-1</button>
 <p><small>Tempel link di atas ke Browser Source OBS (1440x1080). Setelah itu tombol ON/OFF bisa ditekan dari HP atau PC, asal kode sambungannya sama. Jangan bagikan link ini, karena pemegang kode bisa menekan ON/OFF.</small></p>
 </section>
+<script src="mqtt.min.js"></script><script src="sambung.js"></script>
+<script>
+// satu sambungan untuk semua kategori, dengan jawaban dari overlay
+const pusat=(()=>{
+  let jalur, kode="", tunggu={};
+  const pasang=k=>{
+    if(k===kode||!/^[a-z0-9]{8,40}$/i.test(k)) return; kode=k; jalur?.tutup(); jalur=bukaJalur(k);
+    for(const s of ["cd","ww","sp"]) jalur.dengar(s+"-ack",a=>tunggu[s]?.(a.id));
+  };
+  return {pasang, async kirim(s,o,lapor){
+    lapor("mengirim..."); let dijawab=false;
+    tunggu[s]=id=>{if(id===o.id){dijawab=true; lapor("sudah diterima overlay")}};
+    const ok=await jalur.kirim(s,o,true); if(dijawab) return;
+    if(!ok) return lapor("GAGAL terkirim. Cek internet lalu coba lagi");
+    lapor("terkirim, menunggu overlay...");
+    setTimeout(()=>{if(!dijawab) lapor("terkirim, tapi overlay di laptop belum menjawab")},6000);
+  }};
+})();
+</script>
 <script>
 (()=>{
 const f=document.getElementById("cd-f"), $=id=>document.getElementById(id);
@@ -81,15 +100,13 @@ if(!/^[a-z0-9]{8,40}$/i.test(f.elements.kode.value)){f.elements.kode.value=acak(
 let tunda;
 function pratinjau(ganti){ const u=new URL(alamat(ganti)); u.searchParams.delete("remote"); u.searchParams.set("preview","1"); return u.href }
 function perbarui(){ $("cd-link").value=new URL("countdown.html?remote=1&kode="+f.elements.kode.value.trim(),location.href).href; clearTimeout(tunda); tunda=setTimeout(()=>$("cd-pratinjau").src=pratinjau(),400) }
+pusat.pasang(f.elements.kode.value.trim());
 let kanal; try{kanal=new BroadcastChannel("cd-joki")}catch(e){}
 let tundaJauh, nomor=0;
 const lamanya=q=>{q=new URLSearchParams(q); return (q.has("menit")?+q.get("menit"):5)*60+(+q.get("detik")||0)||300};
-async function kirimJauh(c){
-  const no=++nomor, st=$("cd-status"), teks=c.on?"Menyala":"Mati"; st.textContent=teks+", mengirim...";
-  const sisa=Math.max(0,Math.round((c.akhir-Date.now())/1000));
-  let ok=false;
-  try{ok=(await fetch("https://ntfy.sh/cdjoki-"+f.elements.kode.value.trim(),{method:"POST",body:JSON.stringify({id:c.id,on:c.on,ubah:c.ubah,q:c.q,sisa})})).ok}catch(e){}
-  if(no===nomor) st.textContent=ok?teks+", terkirim":teks+", GAGAL terkirim. Cek internet lalu klik lagi";
+function kirimJauh(c){
+  const no=++nomor, teks=c.on?"Menyala":"Mati";
+  pusat.kirim("cd",{...c,sisa:Math.max(0,Math.round((c.akhir-Date.now())/1000))},t=>{if(no===nomor) $("cd-status").textContent=teks+", "+t});
 }
 function siarkan(c,jeda){
   try{localStorage.setItem("cd-perintah",JSON.stringify(c))}catch(e){}
@@ -98,7 +115,7 @@ function siarkan(c,jeda){
 }
 f.addEventListener("input",ev=>{
   simpan(); perbarui();
-  if(ev.target.name==="kode") return;
+  if(ev.target.name==="kode"){pusat.pasang(ev.target.value.trim()); return}
   // kalau countdown sedang menyala, tulisan di OBS ikut berubah
   let c; try{c=JSON.parse(localStorage.getItem("cd-perintah"))}catch(e){}
   if(!c?.on) return;
@@ -132,11 +149,9 @@ let tunda;
 const kode=document.querySelector("[name=kode]");
 const linkTetap=()=>new URL(aktif+"?kode="+kode.value.trim(),location.href).href;
 let tundaKirim, nomor=0;
-async function kirim(){
-  clearTimeout(tundaKirim); const no=++nomor, st=$("status"); st.textContent="Mengirim ke OBS...";
-  let ok=false;
-  try{ok=(await fetch("https://ntfy.sh/cdjoki-"+kode.value.trim()+"-"+(aktif==="index.html"?"ww":"sp"),{method:"POST",body:JSON.stringify({q:new URL(alamat()).search})})).ok}catch(e){}
-  if(no===nomor) st.textContent=ok?"Terkirim ke OBS":"GAGAL terkirim. Cek internet lalu klik Kirim ke OBS";
+function kirim(){
+  clearTimeout(tundaKirim); const no=++nomor;
+  pusat.kirim(aktif==="index.html"?"ww":"sp",{id:Date.now(),q:new URL(alamat()).search},t=>{if(no===nomor) $("status").textContent="Pengaturan "+t});
 }
 function kirimNanti(){ $("status").textContent="Menunggu selesai mengetik..."; clearTimeout(tundaKirim); tundaKirim=setTimeout(kirim,1500) }
 kode.addEventListener("input",()=>$("link").value=linkTetap());

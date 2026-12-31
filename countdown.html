@@ -24,6 +24,7 @@ p{font-size:34px;line-height:1.45}
 <div id="isi"><h1 id="judul">Istirahat Sebentar</h1><div id="waktu">05:00</div><div id="garis"><i></i></div><p id="pesan">Joki lanjut setelah hitungan selesai</p></div>
 <div id="besar"></div></div>
 <div class="tirai" id="tirai1"></div><div class="tirai" id="tirai2"></div>
+<script src="mqtt.min.js"></script><script src="sambung.js"></script>
 <script>
 const Q=new URLSearchParams(location.search), $=id=>document.getElementById(id);
 const REMOTE=Q.get("remote")==="1";   // dikendalikan tombol ON/OFF dari halaman control
@@ -84,62 +85,22 @@ function terima(c){
   else if(c.on){aktif=true; $("tanda")?.remove(); nyalakan(c,true)}
   else if(aktif){aktif=false; clearInterval(jam); keluar()}
 }
-// perintah dari perangkat lain (misalnya HP) lewat ntfy.sh, memakai kode rahasia di link
+// perintah dari perangkat lain (misalnya HP) lewat jalur di sambung.js, memakai kode rahasia di link
 function tanda(teks){   // keterangan singkat saat source baru dibuka, hilang sendiri
   let e=$("tanda"); if(!e){e=document.createElement("div"); e.id="tanda"; document.body.append(e)}
   if(aktif){e.remove(); return}
   e.textContent=teks; clearTimeout(e.jam); e.jam=setTimeout(()=>e.remove(),10000);
 }
-// ON/OFF lewat tab "Kontrol" di Google Sheet: Status | Menit | Detik | Judul | Pesan | Selesai
-const SHEET_ID="1azwBfXhlqqTctFCowYsNZNdN5BGeXizJqlJVZ2EuEfw";
-let sheetSiap=false, sheetLama=null;
-window.terimaKontrol=res=>{
-  const nama=(res.table?.cols||[]).map(c=>(c.label||"").trim().toLowerCase()), r=res.table?.rows?.[0]?.c||[];
-  if(res.status==="error" || !nama.includes("status") || !nama.includes("menit")){ if(!sheetSiap) tanda("Tab Kontrol belum ada di Google Sheet"); return }
-  const isi=k=>{const c=r[nama.indexOf(k)]; return c&&c.v!=null?String(c.v).trim():""};
-  const on=isi("status").toUpperCase()==="ON", q=new URLSearchParams({menit:isi("menit")||0,detik:isi("detik")||0});
-  for(const [k,n] of [["judul","judul"],["pesan","pesan"],["habis","selesai"]]) if(isi(n)) q.set(k,isi(n));
-  const kini={on,q:q.toString(),lama:q.get("menit")+":"+q.get("detik")}, dulu=sheetLama; sheetLama=kini;
-  const pertama=!sheetSiap; sheetSiap=true;
-  if(pertama && !on) tanda("Countdown siap. Ubah Status jadi ON di tab Kontrol");
-  if(dulu && dulu.on===on && dulu.q===kini.q) return;
-  const c={id:"s"+Date.now(),on,q:kini.q}; let simpan=null;
-  try{simpan=JSON.parse(localStorage.getItem("cd-sheet"))}catch(e){}
-  if(!on){ try{localStorage.removeItem("cd-sheet")}catch(e){} if(dulu?.on) terima(c); return }
-  const baru=Date.now()+((+q.get("menit")*60+ +q.get("detik"))||300)*1000;
-  if(dulu?.on){ c.ubah=true; c.akhir=dulu.lama===kini.lama?akhir:baru }
-  else c.akhir=(!dulu && simpan?.lama===kini.lama && simpan.akhir>Date.now()-600000)?simpan.akhir:baru;   // source dimuat ulang: lanjutkan hitungan
-  try{localStorage.setItem("cd-sheet",JSON.stringify({lama:kini.lama,akhir:c.akhir}))}catch(e){}
-  terima(c);
-};
-function bacaSheet(){
-  const e=document.createElement("script");
-  e.src="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?headers=1&sheet=Kontrol&tqx=responseHandler:terimaKontrol&_="+Date.now();
-  e.onload=()=>e.remove(); e.onerror=()=>{e.remove(); if(!sheetSiap) tanda("Countdown: tidak bisa membaca Google Sheet")};
-  document.body.append(e);
-}
 function sambungJauh(kode){
-
-  const url="https://ntfy.sh/cdjoki-"+kode;
-  const olah=(m,langsung)=>{
-    if(m.event!=="message") return;
-    let c; try{c=JSON.parse(m.message)}catch(e){return}
-    if(c.on){c.akhir=(langsung?Date.now():m.time*1000)+c.sisa*1000; if(!langsung && c.akhir<Date.now()) return}
+  let siap=false; tanda("Countdown: menyambung...");
+  const jalur=bukaJalur(kode,n=>{ if(n&&!siap){siap=true; setTimeout(()=>tanda("Countdown siap. Tekan ON istirahat di web control"),1800)} });
+  setTimeout(()=>{if(!siap) tanda("Countdown: semua jalur tidak tersambung")},12000);
+  jalur.dengar("cd",(c,simpanan)=>{
+    jalur.kirim("cd-ack",{id:c.id});
+    if(!simpanan) c.akhir=Date.now()+c.sisa*1000;      // jam HP dan laptop boleh beda
+    else if(c.on && c.akhir<Date.now()) return;
     terima(c);
-  };
-  // ambil perintah terakhir, untuk saat OBS baru dibuka atau koneksi sempat putus
-  const susul=async()=>{try{
-    const isi=(await (await fetch(url+"/json?poll=1&since=12h")).text()).trim().split("\n").filter(Boolean).map(x=>JSON.parse(x)).filter(m=>m.event==="message");
-    if(isi.length) olah(isi[isi.length-1],false);
-  }catch(e){}};
-  let pernah=false;
-  const buka=()=>{
-    const es=new EventSource(url+"/sse");
-    es.onopen=async()=>{await susul(); pernah=true};
-    es.onmessage=e=>{try{olah(JSON.parse(e.data),true)}catch(x){}};
-    es.onerror=()=>{if(es.readyState===2) setTimeout(buka,10000)};
-  };
-  buka();
+  });
 }
 if(Q.get("preview")==="1"){
   aktif=true; nyalakan({q:location.search},false);
@@ -153,8 +114,7 @@ if(Q.get("preview")==="1"){
   } else {aktif=true; nyalakan({q:location.search},true)}
   try{new BroadcastChannel("cd-joki").onmessage=e=>terima(e.data)}catch(e){}
   setInterval(()=>terima(baca()),400);
-  const kode=Q.get("kode")||""; if(/^[a-z0-9]{8,40}$/i.test(kode)) sambungJauh(kode);
-  if(REMOTE){tanda("Countdown: menyambung..."); bacaSheet(); setInterval(bacaSheet,4000)}
+  const kode=Q.get("kode")||""; if(/^[a-z0-9]{8,40}$/i.test(kode)) sambungJauh(kode); else if(REMOTE) tanda("Link ini belum punya kode. Salin link baru dari web control");
 }
 </script><script>
 // gerak halus: napas, badan bergoyang, rambut dan gaun berkibar. Latar tidak ikut bergerak.
