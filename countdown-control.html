@@ -37,15 +37,26 @@ function alamat(ganti){
 const simpan=()=>{try{localStorage.setItem("countdown",JSON.stringify([...f.elements].map(e=>e.type==="checkbox"?e.checked:e.value)))}catch(e){}};
 try{const d=JSON.parse(localStorage.getItem("countdown")); if(d) [...f.elements].forEach((e,i)=>e.type==="checkbox"?e.checked=d[i]:e.value=d[i])}catch(e){}
 let tunda;
-function perbarui(){ $("link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("pratinjau").src=alamat(),400) }
-f.addEventListener("input",()=>{simpan(); perbarui()});
+function pratinjau(ganti){ const u=new URL(alamat(ganti)); u.searchParams.delete("remote"); u.searchParams.set("preview","1"); return u.href }
+function perbarui(){ $("link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("pratinjau").src=pratinjau(),400) }
+f.addEventListener("input",ev=>{
+  simpan(); perbarui();
+  // kalau countdown sedang menyala, tulisan di OBS langsung ikut berubah
+  let c; try{c=JSON.parse(localStorage.getItem("cd-perintah"))}catch(e){}
+  if(!c?.on) return;
+  const ulang=["menit","detik"].includes(ev.target.name);
+  c={id:Date.now(),on:true,ubah:true,q:new URL(alamat()).search,akhir:c.akhir};
+  if(ulang){const q=new URLSearchParams(c.q); const t=(q.has("menit")?+q.get("menit"):5)*60+(+q.get("detik")||0); c.akhir=Date.now()+(t||300)*1000}
+  try{localStorage.setItem("cd-perintah",JSON.stringify(c))}catch(e){}
+  kanal?.postMessage(c);
+});
 f.addEventListener("submit",e=>e.preventDefault());
 let kanal; try{kanal=new BroadcastChannel("cd-joki")}catch(e){}
 function kirim(on,ganti){
   const c={id:Date.now(),on,q:new URL(alamat(ganti)).search};
   if(on){const q=new URLSearchParams(c.q); const t=(+q.get("menit")||(q.has("menit")?0:5))*60+(+q.get("detik")||0); c.akhir=Date.now()+(t||300)*1000}
   try{localStorage.setItem("cd-perintah",JSON.stringify(c))}catch(e){}
-  kanal?.postMessage(c); $("status").textContent=on?"Menyala":"Mati";
+  kanal?.postMessage(c); if(on&&ganti){clearTimeout(tunda); $("pratinjau").src=pratinjau(ganti)} $("status").textContent=on?"Menyala":"Mati";
 }
 $("on").onclick=()=>kirim(true);
 $("off").onclick=()=>kirim(false);

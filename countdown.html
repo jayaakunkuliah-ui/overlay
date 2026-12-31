@@ -79,7 +79,8 @@ function nyalakan(perintah,anim){
 let terakhir=0, aktif=false;
 function terima(c){
   if(!c || c.id===terakhir) return; terakhir=c.id;
-  if(c.on){aktif=true; nyalakan(c,true)} else if(aktif){aktif=false; clearInterval(jam); keluar()}
+  if(c.on && c.ubah){ if(aktif){terapkan(new URLSearchParams(c.q)); akhir=c.akhir; lalu=-1; detak()} }
+  else if(c.on){aktif=true; nyalakan(c,true)} else if(aktif){aktif=false; clearInterval(jam); keluar()}
 }
 if(REMOTE){
   $("panggung").style.visibility="hidden"; window.mati=true;
@@ -87,7 +88,7 @@ if(REMOTE){
   const c=baca(); if(c){terakhir=c.id; if(c.on){aktif=true; nyalakan(c,false)}}
   try{new BroadcastChannel("cd-joki").onmessage=e=>terima(e.data)}catch(e){}
   addEventListener("storage",()=>terima(baca()));
-} else nyalakan({q:location.search},true);
+} else nyalakan({q:location.search},Q.get("preview")!=="1");
 </script><script>
 // gerak halus: napas, badan bergoyang, rambut dan gaun berkibar. Latar tidak ikut bergerak.
 (()=>{
