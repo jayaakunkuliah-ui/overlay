@@ -24,14 +24,16 @@ p{font-size:34px;line-height:1.45}
 <div id="isi"><h1 id="judul">Istirahat Sebentar</h1><div id="waktu">05:00</div><div id="garis"><i></i></div><p id="pesan">Joki lanjut setelah hitungan selesai</p></div>
 <div id="besar"></div></div>
 <div class="tirai" id="tirai1"></div><div class="tirai" id="tirai2"></div>
-<script src="mqtt.min.js"></script><script src="sambung.js"></script>
+<script src="mqtt.min.js"></script><script src="sambung.js"></script><script src="sfx.js"></script>
 <script>
 const Q=new URLSearchParams(location.search), $=id=>document.getElementById(id);
 const REMOTE=Q.get("remote")==="1";   // dikendalikan tombol ON/OFF dari halaman control
 const skala=()=>$("panggung").style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1440,innerHeight/1080)})`;
 addEventListener("resize",skala); skala();
 let total=300, akhir=0, lalu=-1, habis="Kita lanjut!", jam=null;
+const PRATINJAU=Q.get("preview")==="1", sfx=(nama,n)=>{if(!PRATINJAU) SFX.main(nama,n)};   // pratinjau diam supaya suara tidak dobel
 function terapkan(q){
+  SFX.atur(q.get("sfx")!=="0",(q.has("volume")?+q.get("volume")||0:60)/100);
   const angka=(k,d)=>q.has(k)?Math.max(0,Math.floor(+q.get(k)||0)):d;
   total=Math.min(86400, angka("menit",5)*60+angka("detik",0)) || 300;
   habis=q.get("habis")||"Kita lanjut!";
@@ -44,7 +46,8 @@ function terapkan(q){
 }
 function detak(){
   const sisa=Math.max(0,Math.ceil((akhir-Date.now())/1000));
-  if(sisa===lalu) return; lalu=sisa;
+  if(sisa===lalu) return; const tadi=lalu; lalu=sisa;
+  if(sisa>0&&sisa<=3) sfx("hitung",sisa); else if(sisa>3&&sisa<=10) sfx("detik"); else if(!sisa&&tadi===1) sfx("selesai");
   const j=Math.floor(sisa/3600), m=Math.floor(sisa/60)%60, d=sisa%60, dua=n=>String(n).padStart(2,"0");
   $("waktu").textContent=sisa?(j?j+":":"")+dua(m)+":"+dua(d):habis;
   $("waktu").style.fontSize=!sisa?"96px":j?"180px":"";
@@ -61,14 +64,14 @@ function sapuan(){
 }
 let urutan=0;
 function masuk(){
-  const no=++urutan; window.mati=false; sapuan();
+  const no=++urutan; window.mati=false; sapuan(); sfx("masuk");
   setTimeout(()=>{ if(no!==urutan) return; $("panggung").style.visibility="visible";
     [...$("isi").children].forEach((e,i)=>gerak(e,[{opacity:0,transform:"translateX(-90px)"},{opacity:1,transform:"none"}],{duration:700,delay:250+i*140}));
     gerak($("char"),[{opacity:0,transform:"translateX(160px) scale(1.06)"},{opacity:1,transform:"none"}],{duration:1100,delay:150});
   },680);
 }
 function keluar(){
-  const no=++urutan; $("besar").classList.remove("tampil");
+  const no=++urutan; sfx("keluar"); $("besar").classList.remove("tampil");
   [...$("isi").children].forEach((e,i)=>gerak(e,[{opacity:1,transform:"none"},{opacity:0,transform:"translateX(-90px)"}],{duration:450,delay:i*80}));
   gerak($("char"),[{opacity:1,transform:"none"},{opacity:0,transform:"translateX(160px)"}],{duration:550,delay:150});
   setTimeout(()=>{ if(no!==urutan) return; sapuan(); setTimeout(()=>{ if(no!==urutan) return; $("panggung").style.visibility="hidden"; window.mati=true },700) },550);

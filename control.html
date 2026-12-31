@@ -55,12 +55,14 @@ input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor
 <label>Warna<input type="color" name="warna" value="#ff2f5c"></label>
 <label><input type="checkbox" name="kelopak" checked> Kelopak jatuh</label>
 <label>Kode sambungan <small>(rahasia, samakan di semua perangkat)</small><input name="kode" pattern="[A-Za-z0-9]{8,40}" autocomplete="off"></label>
+<label><input type="checkbox" name="sfx" checked> Efek suara (SFX)</label>
+<label>Volume SFX<input type="range" name="volume" min="0" max="100" step="5" value="60"></label>
 </form>
 <label>Link untuk OBS <small>(tetap, cukup dipasang sekali)</small><input id="cd-link" readonly></label>
-<button id="cd-salin">Salin link</button><button id="cd-coba">Coba 3-2-1</button>
+<button id="cd-salin">Salin link</button><button id="cd-dengar">Dengar SFX</button><button id="cd-coba">Coba 3-2-1</button>
 <p><small>Tempel link di atas ke Browser Source OBS (1440x1080). Setelah itu tombol ON/OFF bisa ditekan dari HP atau PC, asal kode sambungannya sama. Jangan bagikan link ini, karena pemegang kode bisa menekan ON/OFF.</small></p>
 </section>
-<script src="mqtt.min.js"></script><script src="sambung.js"></script>
+<script src="mqtt.min.js"></script><script src="sambung.js"></script><script src="sfx.js"></script>
 <script>
 // satu sambungan untuk semua kategori, dengan jawaban dari overlay
 const pusat=(()=>{
@@ -94,7 +96,7 @@ function alamat(ganti){
   const u=new URL("countdown.html",location.href); u.search=q; return u.href;
 }
 const simpan=()=>{try{localStorage.setItem("countdown",JSON.stringify([...f.elements].map(e=>e.type==="checkbox"?e.checked:e.value)))}catch(e){}};
-try{const d=JSON.parse(localStorage.getItem("countdown")); if(d) [...f.elements].forEach((e,i)=>e.type==="checkbox"?e.checked=d[i]:e.value=d[i])}catch(e){}
+try{const d=JSON.parse(localStorage.getItem("countdown")); if(d) [...f.elements].forEach((e,i)=>{if(i<d.length) e.type==="checkbox"?e.checked=d[i]:e.value=d[i]})}catch(e){}
 const acak=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("");
 if(!/^[a-z0-9]{8,40}$/i.test(f.elements.kode.value)){f.elements.kode.value=acak(); simpan()}
 let tunda;
@@ -129,6 +131,11 @@ function kirim(on,ganti){
 }
 $("cd-on").onclick=()=>kirim(true);
 $("cd-off").onclick=()=>kirim(false);
+let antreSfx=[];
+$("cd-dengar").onclick=()=>{
+  antreSfx.forEach(clearTimeout); SFX.atur(true,f.elements.volume.value/100);
+  antreSfx=[["masuk",0],["detik",2600],["detik",3600],["hitung",4600,3],["hitung",5600,2],["hitung",6600,1],["selesai",7600],["keluar",10200]].map(([n,t,x])=>setTimeout(()=>SFX.main(n,x),t));
+};
 $("cd-coba").onclick=()=>kirim(true,{menit:0,detik:5});
 $("cd-salin").onclick=()=>{$("cd-link").select(); navigator.clipboard?.writeText($("cd-link").value).catch(()=>document.execCommand("copy")); $("cd-salin").textContent="Tersalin"; setTimeout(()=>$("cd-salin").textContent="Salin link",1500)};
 perbarui();
