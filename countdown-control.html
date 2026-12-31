@@ -16,11 +16,12 @@ button{padding:10px 16px;margin:8px 8px 0 0;cursor:pointer}small{color:#aaa}
 <label>Tulisan saat selesai<input name="habis" placeholder="Kita lanjut!"></label>
 <label>Warna<input type="color" name="warna" value="#ff2f5c"></label>
 <label><input type="checkbox" name="kelopak" checked> Kelopak jatuh</label>
+<label>Kode sambungan <small>(rahasia, samakan di semua perangkat)</small><input name="kode" pattern="[A-Za-z0-9]{8,40}" autocomplete="off"></label>
 </form>
 <label>Link untuk OBS<input id="link" readonly></label>
 <div id="saklar"><button type="button" id="on">ON istirahat</button><button type="button" id="off">OFF</button> <span id="status"></span></div>
 <button id="salin">Salin link</button><button id="coba">Coba 3-2-1</button>
-<p><small>Di OBS, tambahkan halaman ini lewat Docks &gt; Custom Browser Docks, lalu link di atas sebagai Browser Source 1440x1080. Tombol ON/OFF di dock akan mengendalikan source tersebut.</small></p>
+<p><small>Tempel link di atas ke Browser Source OBS (1440x1080). Setelah itu tombol ON/OFF bisa ditekan dari HP atau PC, asal kode sambungannya sama. Jangan bagikan link ini, karena pemegang kode bisa menekan ON/OFF.</small></p>
 <script>
 const f=document.getElementById("f"), $=id=>document.getElementById(id);
 function alamat(ganti){
@@ -36,27 +37,39 @@ function alamat(ganti){
 }
 const simpan=()=>{try{localStorage.setItem("countdown",JSON.stringify([...f.elements].map(e=>e.type==="checkbox"?e.checked:e.value)))}catch(e){}};
 try{const d=JSON.parse(localStorage.getItem("countdown")); if(d) [...f.elements].forEach((e,i)=>e.type==="checkbox"?e.checked=d[i]:e.value=d[i])}catch(e){}
+const acak=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("");
+if(!/^[a-z0-9]{8,40}$/i.test(f.elements.kode.value)){f.elements.kode.value=acak(); simpan()}
 let tunda;
 function pratinjau(ganti){ const u=new URL(alamat(ganti)); u.searchParams.delete("remote"); u.searchParams.set("preview","1"); return u.href }
 function perbarui(){ $("link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("pratinjau").src=pratinjau(),400) }
-f.addEventListener("input",ev=>{
-  simpan(); perbarui();
-  // kalau countdown sedang menyala, tulisan di OBS langsung ikut berubah
-  let c; try{c=JSON.parse(localStorage.getItem("cd-perintah"))}catch(e){}
-  if(!c?.on) return;
-  const ulang=["menit","detik"].includes(ev.target.name);
-  c={id:Date.now(),on:true,ubah:true,q:new URL(alamat()).search,akhir:c.akhir};
-  if(ulang){const q=new URLSearchParams(c.q); const t=(q.has("menit")?+q.get("menit"):5)*60+(+q.get("detik")||0); c.akhir=Date.now()+(t||300)*1000}
+let kanal; try{kanal=new BroadcastChannel("cd-joki")}catch(e){}
+let tundaJauh, nomor=0;
+const lamanya=q=>{q=new URLSearchParams(q); return (q.has("menit")?+q.get("menit"):5)*60+(+q.get("detik")||0)||300};
+async function kirimJauh(c){
+  const no=++nomor, st=$("status"), teks=c.on?"Menyala":"Mati"; st.textContent=teks+", mengirim...";
+  const sisa=Math.max(0,Math.round((c.akhir-Date.now())/1000));
+  let ok=false;
+  try{ok=(await fetch("https://ntfy.sh/cdjoki-"+f.elements.kode.value.trim(),{method:"POST",body:JSON.stringify({id:c.id,on:c.on,ubah:c.ubah,q:c.q,sisa})})).ok}catch(e){}
+  if(no===nomor) st.textContent=ok?teks+", terkirim":teks+", GAGAL terkirim. Cek internet lalu klik lagi";
+}
+function siarkan(c,jeda){
   try{localStorage.setItem("cd-perintah",JSON.stringify(c))}catch(e){}
   kanal?.postMessage(c);
+  clearTimeout(tundaJauh); if(jeda) tundaJauh=setTimeout(()=>kirimJauh(c),jeda); else kirimJauh(c);
+}
+f.addEventListener("input",ev=>{
+  simpan(); perbarui();
+  if(ev.target.name==="kode") return;
+  // kalau countdown sedang menyala, tulisan di OBS ikut berubah
+  let c; try{c=JSON.parse(localStorage.getItem("cd-perintah"))}catch(e){}
+  if(!c?.on) return;
+  const q=new URL(alamat()).search;
+  siarkan({id:Date.now(),on:true,ubah:true,q,akhir:["menit","detik"].includes(ev.target.name)?Date.now()+lamanya(q)*1000:c.akhir},1200);
 });
 f.addEventListener("submit",e=>e.preventDefault());
-let kanal; try{kanal=new BroadcastChannel("cd-joki")}catch(e){}
 function kirim(on,ganti){
-  const c={id:Date.now(),on,q:new URL(alamat(ganti)).search};
-  if(on){const q=new URLSearchParams(c.q); const t=(+q.get("menit")||(q.has("menit")?0:5))*60+(+q.get("detik")||0); c.akhir=Date.now()+(t||300)*1000}
-  try{localStorage.setItem("cd-perintah",JSON.stringify(c))}catch(e){}
-  kanal?.postMessage(c); if(on&&ganti){clearTimeout(tunda); $("pratinjau").src=pratinjau(ganti)} $("status").textContent=on?"Menyala":"Mati";
+  const q=new URL(alamat(ganti)).search, c={id:Date.now(),on,q,akhir:Date.now()+lamanya(q)*1000};
+  siarkan(c); $("pratinjau").contentWindow.postMessage(c,"*");
 }
 $("on").onclick=()=>kirim(true);
 $("off").onclick=()=>kirim(false);

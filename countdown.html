@@ -76,23 +76,48 @@ function nyalakan(perintah,anim){
   clearInterval(jam); detak(); jam=setInterval(detak,100);
   if(anim) masuk(); else {$("panggung").style.visibility="visible"; window.mati=false}
 }
-let terakhir=0, aktif=false;
+let aktif=false; const sudah=new Set();
 function terima(c){
-  if(!c || c.id===terakhir) return; terakhir=c.id;
-  if(c.on && c.ubah){ if(aktif){terapkan(new URLSearchParams(c.q)); akhir=c.akhir; lalu=-1; detak()} }
-  else if(c.on){aktif=true; nyalakan(c,true)} else if(aktif){aktif=false; clearInterval(jam); keluar()}
+  if(!c || sudah.has(c.id)) return; sudah.add(c.id);
+  if(c.on && c.ubah && aktif){terapkan(new URLSearchParams(c.q)); akhir=c.akhir; lalu=-1; detak()}
+  else if(c.on){aktif=true; nyalakan(c,true)}
+  else if(aktif){aktif=false; clearInterval(jam); keluar()}
 }
-if(Q.get("preview")==="1") nyalakan({q:location.search},false);
-else {
+// perintah dari perangkat lain (misalnya HP) lewat ntfy.sh, memakai kode rahasia di link
+function sambungJauh(kode){
+  const url="https://ntfy.sh/cdjoki-"+kode;
+  const olah=(m,langsung)=>{
+    if(m.event!=="message") return;
+    let c; try{c=JSON.parse(m.message)}catch(e){return}
+    if(c.on){c.akhir=(langsung?Date.now():m.time*1000)+c.sisa*1000; if(!langsung && c.akhir<Date.now()) return}
+    terima(c);
+  };
+  // ambil perintah terakhir, untuk saat OBS baru dibuka atau koneksi sempat putus
+  const susul=async()=>{try{
+    const isi=(await (await fetch(url+"/json?poll=1&since=12h")).text()).trim().split("\n").filter(Boolean).map(x=>JSON.parse(x)).filter(m=>m.event==="message");
+    if(isi.length) olah(isi[isi.length-1],false);
+  }catch(e){}};
+  const buka=()=>{
+    const es=new EventSource(url+"/sse");
+    es.onopen=susul;
+    es.onmessage=e=>{try{olah(JSON.parse(e.data),true)}catch(x){}};
+    es.onerror=()=>{if(es.readyState===2) setTimeout(buka,10000)};
+  };
+  buka();
+}
+if(Q.get("preview")==="1"){
+  aktif=true; nyalakan({q:location.search},false);
+  addEventListener("message",e=>{if(e.source===parent) terima(e.data)});
+} else {
   const baca=()=>{try{return JSON.parse(localStorage.getItem("cd-perintah"))}catch(e){return null}};
-  const c=baca(); if(c) terakhir=c.id;
+  const c=baca(); if(c) sudah.add(c.id);
   if(REMOTE){
     $("panggung").style.visibility="hidden"; window.mati=true;
-    if(c?.on){aktif=true; nyalakan(c,false)}
-  } else {aktif=true; nyalakan({q:location.search},true)}   // link lama: tampil langsung, tetap menuruti ON/OFF
+    if(c?.on && c.akhir>Date.now()){aktif=true; nyalakan(c,false)}
+  } else {aktif=true; nyalakan({q:location.search},true)}
   try{new BroadcastChannel("cd-joki").onmessage=e=>terima(e.data)}catch(e){}
-  addEventListener("storage",()=>terima(baca()));
-  setInterval(()=>terima(baca()),400);   // cadangan kalau pesan langsung tidak sampai
+  setInterval(()=>terima(baca()),400);
+  const kode=Q.get("kode")||""; if(/^[a-z0-9]{8,40}$/i.test(kode)) sambungJauh(kode);
 }
 </script><script>
 // gerak halus: napas, badan bergoyang, rambut dan gaun berkibar. Latar tidak ikut bergerak.
