@@ -4,6 +4,7 @@
 iframe{width:100%;aspect-ratio:4/3;border:1px solid #555}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
 label{display:block}input:not([type=checkbox]){width:100%;margin-top:4px;padding:8px;background:#241e28;color:#eee;border:1px solid #555;border-radius:4px}input[type=color]{height:38px}
 button{padding:10px 16px;margin:8px 8px 0 0;cursor:pointer}small{color:#aaa}
+#saklar button{font-weight:700;font-size:18px;padding:14px 26px;border:0;border-radius:4px;color:#fff}#on{background:#c4213f}#off{background:#4a4350}iframe{background:#000}
 </style></head><body>
 <h1>Control Countdown Istirahat</h1>
 <iframe id="pratinjau" title="Pratinjau countdown"></iframe>
@@ -17,8 +18,9 @@ button{padding:10px 16px;margin:8px 8px 0 0;cursor:pointer}small{color:#aaa}
 <label><input type="checkbox" name="kelopak" checked> Kelopak jatuh</label>
 </form>
 <label>Link untuk OBS<input id="link" readonly></label>
+<div id="saklar"><button type="button" id="on">ON istirahat</button><button type="button" id="off">OFF</button> <span id="status"></span></div>
 <button id="salin">Salin link</button><button id="coba">Coba 3-2-1</button>
-<p><small>Browser Source OBS: 1440x1080. Centang "Refresh browser when scene becomes active" supaya hitungan mulai dari awal tiap pindah ke scene istirahat.</small></p>
+<p><small>Di OBS, tambahkan halaman ini lewat Docks &gt; Custom Browser Docks, lalu link di atas sebagai Browser Source 1440x1080. Tombol ON/OFF di dock akan mengendalikan source tersebut.</small></p>
 <script>
 const f=document.getElementById("f"), $=id=>document.getElementById(id);
 function alamat(ganti){
@@ -29,6 +31,7 @@ function alamat(ganti){
     else if(e.value.trim()) q.set(e.name,e.value.trim());
   }
   for(const k in ganti) q.set(k,ganti[k]);
+  q.set("remote","1");
   const u=new URL("countdown.html",location.href); u.search=q; return u.href;
 }
 const simpan=()=>{try{localStorage.setItem("countdown",JSON.stringify([...f.elements].map(e=>e.type==="checkbox"?e.checked:e.value)))}catch(e){}};
@@ -37,7 +40,16 @@ let tunda;
 function perbarui(){ $("link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("pratinjau").src=alamat(),400) }
 f.addEventListener("input",()=>{simpan(); perbarui()});
 f.addEventListener("submit",e=>e.preventDefault());
-$("coba").onclick=()=>{clearTimeout(tunda); $("pratinjau").src=alamat({menit:0,detik:5})};
+let kanal; try{kanal=new BroadcastChannel("cd-joki")}catch(e){}
+function kirim(on,ganti){
+  const c={id:Date.now(),on,q:new URL(alamat(ganti)).search};
+  if(on){const q=new URLSearchParams(c.q); const t=(+q.get("menit")||(q.has("menit")?0:5))*60+(+q.get("detik")||0); c.akhir=Date.now()+(t||300)*1000}
+  try{localStorage.setItem("cd-perintah",JSON.stringify(c))}catch(e){}
+  kanal?.postMessage(c); $("status").textContent=on?"Menyala":"Mati";
+}
+$("on").onclick=()=>kirim(true);
+$("off").onclick=()=>kirim(false);
+$("coba").onclick=()=>kirim(true,{menit:0,detik:5});
 $("salin").onclick=()=>{$("link").select(); navigator.clipboard?.writeText($("link").value).catch(()=>document.execCommand("copy")); $("salin").textContent="Tersalin"; setTimeout(()=>$("salin").textContent="Salin link",1500)};
 perbarui();
 </script></body></html>
