@@ -82,13 +82,18 @@ function terima(c){
   if(c.on && c.ubah){ if(aktif){terapkan(new URLSearchParams(c.q)); akhir=c.akhir; lalu=-1; detak()} }
   else if(c.on){aktif=true; nyalakan(c,true)} else if(aktif){aktif=false; clearInterval(jam); keluar()}
 }
-if(REMOTE){
-  $("panggung").style.visibility="hidden"; window.mati=true;
+if(Q.get("preview")==="1") nyalakan({q:location.search},false);
+else {
   const baca=()=>{try{return JSON.parse(localStorage.getItem("cd-perintah"))}catch(e){return null}};
-  const c=baca(); if(c){terakhir=c.id; if(c.on){aktif=true; nyalakan(c,false)}}
+  const c=baca(); if(c) terakhir=c.id;
+  if(REMOTE){
+    $("panggung").style.visibility="hidden"; window.mati=true;
+    if(c?.on){aktif=true; nyalakan(c,false)}
+  } else {aktif=true; nyalakan({q:location.search},true)}   // link lama: tampil langsung, tetap menuruti ON/OFF
   try{new BroadcastChannel("cd-joki").onmessage=e=>terima(e.data)}catch(e){}
   addEventListener("storage",()=>terima(baca()));
-} else nyalakan({q:location.search},Q.get("preview")!=="1");
+  setInterval(()=>terima(baca()),400);   // cadangan kalau pesan langsung tidak sampai
+}
 </script><script>
 // gerak halus: napas, badan bergoyang, rambut dan gaun berkibar. Latar tidak ikut bergerak.
 (()=>{
