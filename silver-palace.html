@@ -277,7 +277,7 @@ setInterval(()=>{halaman++;render()}, 8000);
 (()=>{
   const gaya=document.head.appendChild(document.createElement("style")), asal={};
   const terapkan=()=>{
-  const set=(sel,v)=>{const e=document.querySelector(sel); if(!e) return; asal[sel]??=e.innerHTML; if(v) e.innerText=v.replaceAll("|","\n"); else e.innerHTML=asal[sel]};
+  const set=(sel,v)=>{const e=document.querySelector(sel); if(!e) return; if(!(sel in asal)) asal[sel]=e.innerHTML; if(v) e.innerText=v.replaceAll("|","\n"); else e.innerHTML=asal[sel]};
   set("header h1",Q.get("judul")); set("#promo h1",Q.get("promo")); set("#promo p",Q.get("layanan")); set("#promo em",Q.get("cta"));
   const w=Q.get("warna"); let css="";
   if(/^[0-9a-f]{6}$/i.test(w||"")) css+=`header,#cards .card{border-left-color:#${w}!important;box-shadow:-10px 0 14px -10px #${w}!important}
