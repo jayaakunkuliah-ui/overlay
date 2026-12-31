@@ -1,13 +1,24 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control Overlay Joki</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:20px;background:#17131a;color:#eee;font:15px system-ui,sans-serif;max-width:1000px;margin:auto}
-h1{font-size:22px}#kotak{width:100%;aspect-ratio:1920/300;overflow:hidden;border:1px solid #555}iframe{width:1920px;height:300px;border:0;transform-origin:0 0}
+h1{font-size:22px}#kotak{width:100%;aspect-ratio:1920/300;overflow:hidden;border:1px solid #555}#pratinjau{width:1920px;height:300px;border:0;transform-origin:0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:16px 0}
 label{display:block}input:not([type=checkbox]),select{width:100%;margin-top:4px;padding:8px;background:#241e28;color:#eee;border:1px solid #555;border-radius:4px}
 input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor:pointer}small{color:#aaa}
 #tab{margin-bottom:10px}#tab button{background:#241e28;color:#aaa;border:1px solid #555;border-radius:4px}#tab button.aktif{color:#fff;border-color:#fff;font-weight:700}
+
+#kategori{display:flex;border-bottom:2px solid #555;margin-bottom:16px}
+#kategori button{flex:1;margin:0;padding:14px 8px;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;color:#aaa;font-size:16px;font-weight:700}
+#kategori button.aktif{color:#fff;border-bottom-color:#ff2f5c}
+[hidden]{display:none!important}
+#cd-pratinjau{display:block;width:100%;max-width:640px;aspect-ratio:4/3;border:1px solid #555;background:#000}
+#cd-saklar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+#cd-saklar button{margin:0;font-weight:700;font-size:18px;padding:14px 26px;border:0;border-radius:4px;color:#fff}#cd-on{background:#c4213f}#cd-off{background:#4a4350}
 </style></head><body>
 <h1>Control Overlay Joki</h1>
+<nav id="kategori"><button type="button" data-k="antrian">Overlay antrian</button><button type="button" data-k="countdown">Countdown istirahat</button></nav>
+<section id="k-antrian">
+
 <div id="tab"><button type="button" data-f="index.html">Wuthering Waves</button><button type="button" data-f="silver-palace.html">Silver Palace</button></div>
 <div id="kotak"><iframe id="pratinjau" title="Pratinjau overlay"></iframe></div>
 <form id="f" class="grid">
@@ -28,7 +39,28 @@ input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor
 <label>Link untuk OBS<input id="link" readonly></label>
 <button id="salin">Salin link</button><button id="ulang">Reset preset ini</button>
 <p><small>Tempel link ke Browser Source OBS (1920x300). Setiap mengubah pengaturan, salin dan tempel lagi.</small></p>
+</section>
+<section id="k-countdown" hidden>
+
+<iframe id="cd-pratinjau" title="Pratinjau countdown"></iframe>
+<div id="cd-saklar"><button type="button" id="cd-on">ON istirahat</button><button type="button" id="cd-off">OFF</button> <span id="cd-status"></span></div>
+
+<form id="cd-f" class="grid">
+<label>Menit<input type="number" name="menit" min="0" value="5"></label>
+<label>Detik<input type="number" name="detik" min="0" max="59" value="0"></label>
+<label>Judul<input name="judul" placeholder="Istirahat Sebentar"></label>
+<label>Pesan<input name="pesan" placeholder="Joki lanjut setelah hitungan selesai"></label>
+<label>Tulisan saat selesai<input name="habis" placeholder="Kita lanjut!"></label>
+<label>Warna<input type="color" name="warna" value="#ff2f5c"></label>
+<label><input type="checkbox" name="kelopak" checked> Kelopak jatuh</label>
+<label>Kode sambungan <small>(rahasia, samakan di semua perangkat)</small><input name="kode" pattern="[A-Za-z0-9]{8,40}" autocomplete="off"></label>
+</form>
+<label>Link untuk OBS<input id="cd-link" readonly></label>
+<button id="cd-salin">Salin link</button><button id="cd-coba">Coba 3-2-1</button>
+<p><small>Tempel link di atas ke Browser Source OBS (1440x1080). Setelah itu tombol ON/OFF bisa ditekan dari HP atau PC, asal kode sambungannya sama. Jangan bagikan link ini, karena pemegang kode bisa menekan ON/OFF.</small></p>
+</section>
 <script>
+(()=>{
 const f=document.getElementById("f"), $=id=>document.getElementById(id);
 const bawaan={antri:"15",dpromo:"8",rambut:"1"};
 function alamat(){
@@ -67,4 +99,76 @@ f.addEventListener("submit",e=>e.preventDefault());
 $("salin").onclick=()=>{$("link").select(); navigator.clipboard?.writeText($("link").value).catch(()=>document.execCommand("copy")); $("salin").textContent="Tersalin"; setTimeout(()=>$("salin").textContent="Salin link",1500)};
 $("ulang").onclick=()=>{try{localStorage.removeItem("preset:"+aktif)}catch(e){} pilih(aktif)};
 addEventListener("resize",skala); skala(); pilih(baca("tabAktif")||"index.html");
+})();
+</script>
+<script>
+(()=>{
+const f=document.getElementById("cd-f"), $=id=>document.getElementById(id);
+function alamat(ganti){
+  const q=new URLSearchParams();
+  for(const e of f.elements){
+    if(e.type==="checkbox"){ if(!e.checked) q.set(e.name,"0") }
+    else if(e.name==="warna"){ if(e.value!=="#ff2f5c") q.set("warna",e.value.slice(1)) }
+    else if(e.value.trim()) q.set(e.name,e.value.trim());
+  }
+  for(const k in ganti) q.set(k,ganti[k]);
+  q.set("remote","1");
+  const u=new URL("countdown.html",location.href); u.search=q; return u.href;
+}
+const simpan=()=>{try{localStorage.setItem("countdown",JSON.stringify([...f.elements].map(e=>e.type==="checkbox"?e.checked:e.value)))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem("countdown")); if(d) [...f.elements].forEach((e,i)=>e.type==="checkbox"?e.checked=d[i]:e.value=d[i])}catch(e){}
+const acak=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("");
+if(!/^[a-z0-9]{8,40}$/i.test(f.elements.kode.value)){f.elements.kode.value=acak(); simpan()}
+let tunda;
+function pratinjau(ganti){ const u=new URL(alamat(ganti)); u.searchParams.delete("remote"); u.searchParams.set("preview","1"); return u.href }
+function perbarui(){ $("cd-link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("cd-pratinjau").src=pratinjau(),400) }
+let kanal; try{kanal=new BroadcastChannel("cd-joki")}catch(e){}
+let tundaJauh, nomor=0;
+const lamanya=q=>{q=new URLSearchParams(q); return (q.has("menit")?+q.get("menit"):5)*60+(+q.get("detik")||0)||300};
+async function kirimJauh(c){
+  const no=++nomor, st=$("cd-status"), teks=c.on?"Menyala":"Mati"; st.textContent=teks+", mengirim...";
+  const sisa=Math.max(0,Math.round((c.akhir-Date.now())/1000));
+  let ok=false;
+  try{ok=(await fetch("https://ntfy.sh/cdjoki-"+f.elements.kode.value.trim(),{method:"POST",body:JSON.stringify({id:c.id,on:c.on,ubah:c.ubah,q:c.q,sisa})})).ok}catch(e){}
+  if(no===nomor) st.textContent=ok?teks+", terkirim":teks+", GAGAL terkirim. Cek internet lalu klik lagi";
+}
+function siarkan(c,jeda){
+  try{localStorage.setItem("cd-perintah",JSON.stringify(c))}catch(e){}
+  kanal?.postMessage(c);
+  clearTimeout(tundaJauh); if(jeda) tundaJauh=setTimeout(()=>kirimJauh(c),jeda); else kirimJauh(c);
+}
+f.addEventListener("input",ev=>{
+  simpan(); perbarui();
+  if(ev.target.name==="kode") return;
+  // kalau countdown sedang menyala, tulisan di OBS ikut berubah
+  let c; try{c=JSON.parse(localStorage.getItem("cd-perintah"))}catch(e){}
+  if(!c?.on) return;
+  const q=new URL(alamat()).search;
+  siarkan({id:Date.now(),on:true,ubah:true,q,akhir:["menit","detik"].includes(ev.target.name)?Date.now()+lamanya(q)*1000:c.akhir},1200);
+});
+f.addEventListener("submit",e=>e.preventDefault());
+function kirim(on,ganti){
+  const q=new URL(alamat(ganti)).search, c={id:Date.now(),on,q,akhir:Date.now()+lamanya(q)*1000};
+  siarkan(c); $("cd-pratinjau").contentWindow.postMessage(c,"*");
+}
+$("cd-on").onclick=()=>kirim(true);
+$("cd-off").onclick=()=>kirim(false);
+$("cd-coba").onclick=()=>kirim(true,{menit:0,detik:5});
+$("cd-salin").onclick=()=>{$("cd-link").select(); navigator.clipboard?.writeText($("cd-link").value).catch(()=>document.execCommand("copy")); $("cd-salin").textContent="Tersalin"; setTimeout(()=>$("cd-salin").textContent="Salin link",1500)};
+perbarui();
+})();
+</script>
+<script>
+(()=>{
+  const buka=k=>{
+    for(const b of document.querySelectorAll("#kategori button")){
+      const ya=b.dataset.k===k; b.className=ya?"aktif":""; document.getElementById("k-"+b.dataset.k).hidden=!ya;
+    }
+    try{localStorage.setItem("kategori",k)}catch(e){}
+    history.replaceState(null,"","#"+k); dispatchEvent(new Event("resize"));
+  };
+  for(const b of document.querySelectorAll("#kategori button")) b.onclick=()=>buka(b.dataset.k);
+  let k=location.hash.slice(1); try{k=k||localStorage.getItem("kategori")}catch(e){}
+  buka(k==="countdown"?k:"antrian");
+})();
 </script></body></html>
