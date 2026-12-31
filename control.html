@@ -36,9 +36,10 @@ input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor
 <label><input type="checkbox" name="kelopak" checked> Kelopak jatuh</label>
 <label><input type="checkbox" name="transisi" checked> Transisi ke promosi</label>
 </form>
-<label>Link untuk OBS<input id="link" readonly></label>
-<button id="salin">Salin link</button><button id="ulang">Reset preset ini</button>
-<p><small>Tempel link ke Browser Source OBS (1920x300). Setiap mengubah pengaturan, salin dan tempel lagi.</small></p>
+<p id="status" role="status">Perubahan otomatis dikirim ke OBS</p>
+<label>Link untuk OBS <small>(tetap, cukup dipasang sekali)</small><input id="link" readonly></label>
+<button id="kirim">Kirim ke OBS</button><button id="salin">Salin link</button><button id="ulang">Reset preset ini</button>
+<p><small>Tempel link ke Browser Source OBS (1920x300) sekali saja. Kode sambungannya diatur di Countdown istirahat. Jangan bagikan link ini.</small></p>
 </section>
 <section id="k-countdown" hidden>
 
@@ -55,52 +56,10 @@ input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor
 <label><input type="checkbox" name="kelopak" checked> Kelopak jatuh</label>
 <label>Kode sambungan <small>(rahasia, samakan di semua perangkat)</small><input name="kode" pattern="[A-Za-z0-9]{8,40}" autocomplete="off"></label>
 </form>
-<label>Link untuk OBS<input id="cd-link" readonly></label>
+<label>Link untuk OBS <small>(tetap, cukup dipasang sekali)</small><input id="cd-link" readonly></label>
 <button id="cd-salin">Salin link</button><button id="cd-coba">Coba 3-2-1</button>
 <p><small>Tempel link di atas ke Browser Source OBS (1440x1080). Setelah itu tombol ON/OFF bisa ditekan dari HP atau PC, asal kode sambungannya sama. Jangan bagikan link ini, karena pemegang kode bisa menekan ON/OFF.</small></p>
 </section>
-<script>
-(()=>{
-const f=document.getElementById("f"), $=id=>document.getElementById(id);
-const bawaan={antri:"15",dpromo:"8",rambut:"1"};
-function alamat(){
-  const q=new URLSearchParams();
-  for(const k of ["judul","promo","layanan","cta","tab","antri","dpromo","rambut"]){const v=f.elements[k].value.trim(); if(v && v!==bawaan[k]) q.set(k,v)}
-  for(const k of ["nyala","kelopak","transisi"]) if(!f.elements[k].checked) q.set(k,"0");
-  if($("pakaiwarna").checked) q.set("warna",f.elements.warna.value.slice(1));
-  const u=new URL(aktif,location.href); u.search=q; return u.href;
-}
-let tunda;
-function perbarui(){ $("link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("pratinjau").src=alamat(),400) }
-const skala=()=>$("pratinjau").style.transform=`scale(${$("kotak").clientWidth/1920})`;
-// setiap overlay punya preset sendiri
-const PRESET={
- "index.html":{warna:"#ff2f5c",judul:"Joki|Wuthering Waves",promo:"Joki JAYY Wuthering Waves",layanan:"Farm Astrite, quest, eksplorasi, dan Tower of Adversity",cta:"Order lewat DM, link ada di bio",tab:"Sheet1"},
- "silver-palace.html":{warna:"#ff6a2a",judul:"Joki|Silver Palace",promo:"Jayy Joki Silver Palace",layanan:"Quest story, farming harian, dan eksplorasi",cta:"Order lewat DM, link ada di bio",tab:"SilverPalace"}};
-let aktif="index.html";
-const baca=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const tulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function simpan(){
-  const d={}; for(const e of f.elements) d[e.name||e.id]=e.type==="checkbox"?e.checked:e.value;
-  tulis("preset:"+aktif,d);
-}
-function pilih(nama){
-  aktif=PRESET[nama]?nama:"index.html"; f.reset();
-  for(const k of ["judul","promo","layanan","cta","tab"]) f.elements[k].placeholder=PRESET[aktif][k];
-  f.elements.warna.value=PRESET[aktif].warna;
-  const d=baca("preset:"+aktif);
-  if(d) for(const e of f.elements){const v=d[e.name||e.id]; if(v!==undefined) e.type==="checkbox"?e.checked=v:e.value=v}
-  for(const t of $("tab").children) t.className=t.dataset.f===aktif?"aktif":"";
-  tulis("tabAktif",aktif); perbarui();
-}
-for(const t of $("tab").children) t.onclick=()=>pilih(t.dataset.f);
-f.addEventListener("input",e=>{if(e.target.name==="warna")$("pakaiwarna").checked=true; simpan(); perbarui()});
-f.addEventListener("submit",e=>e.preventDefault());
-$("salin").onclick=()=>{$("link").select(); navigator.clipboard?.writeText($("link").value).catch(()=>document.execCommand("copy")); $("salin").textContent="Tersalin"; setTimeout(()=>$("salin").textContent="Salin link",1500)};
-$("ulang").onclick=()=>{try{localStorage.removeItem("preset:"+aktif)}catch(e){} pilih(aktif)};
-addEventListener("resize",skala); skala(); pilih(baca("tabAktif")||"index.html");
-})();
-</script>
 <script>
 (()=>{
 const f=document.getElementById("cd-f"), $=id=>document.getElementById(id);
@@ -121,7 +80,7 @@ const acak=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>"abcdefghi
 if(!/^[a-z0-9]{8,40}$/i.test(f.elements.kode.value)){f.elements.kode.value=acak(); simpan()}
 let tunda;
 function pratinjau(ganti){ const u=new URL(alamat(ganti)); u.searchParams.delete("remote"); u.searchParams.set("preview","1"); return u.href }
-function perbarui(){ $("cd-link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("cd-pratinjau").src=pratinjau(),400) }
+function perbarui(){ $("cd-link").value=new URL("countdown.html?remote=1&kode="+f.elements.kode.value.trim(),location.href).href; clearTimeout(tunda); tunda=setTimeout(()=>$("cd-pratinjau").src=pratinjau(),400) }
 let kanal; try{kanal=new BroadcastChannel("cd-joki")}catch(e){}
 let tundaJauh, nomor=0;
 const lamanya=q=>{q=new URLSearchParams(q); return (q.has("menit")?+q.get("menit"):5)*60+(+q.get("detik")||0)||300};
@@ -156,6 +115,60 @@ $("cd-off").onclick=()=>kirim(false);
 $("cd-coba").onclick=()=>kirim(true,{menit:0,detik:5});
 $("cd-salin").onclick=()=>{$("cd-link").select(); navigator.clipboard?.writeText($("cd-link").value).catch(()=>document.execCommand("copy")); $("cd-salin").textContent="Tersalin"; setTimeout(()=>$("cd-salin").textContent="Salin link",1500)};
 perbarui();
+})();
+</script>
+<script>
+(()=>{
+const f=document.getElementById("f"), $=id=>document.getElementById(id);
+const bawaan={antri:"15",dpromo:"8",rambut:"1"};
+function alamat(){
+  const q=new URLSearchParams();
+  for(const k of ["judul","promo","layanan","cta","tab","antri","dpromo","rambut"]){const v=f.elements[k].value.trim(); if(v && v!==bawaan[k]) q.set(k,v)}
+  for(const k of ["nyala","kelopak","transisi"]) if(!f.elements[k].checked) q.set(k,"0");
+  if($("pakaiwarna").checked) q.set("warna",f.elements.warna.value.slice(1));
+  const u=new URL(aktif,location.href); u.search=q; return u.href;
+}
+let tunda;
+const kode=document.querySelector("[name=kode]");
+const linkTetap=()=>new URL(aktif+"?kode="+kode.value.trim(),location.href).href;
+let tundaKirim, nomor=0;
+async function kirim(){
+  clearTimeout(tundaKirim); const no=++nomor, st=$("status"); st.textContent="Mengirim ke OBS...";
+  let ok=false;
+  try{ok=(await fetch("https://ntfy.sh/cdjoki-"+kode.value.trim()+"-"+(aktif==="index.html"?"ww":"sp"),{method:"POST",body:JSON.stringify({q:new URL(alamat()).search})})).ok}catch(e){}
+  if(no===nomor) st.textContent=ok?"Terkirim ke OBS":"GAGAL terkirim. Cek internet lalu klik Kirim ke OBS";
+}
+function kirimNanti(){ $("status").textContent="Menunggu selesai mengetik..."; clearTimeout(tundaKirim); tundaKirim=setTimeout(kirim,1500) }
+kode.addEventListener("input",()=>$("link").value=linkTetap());
+function perbarui(){ $("link").value=linkTetap(); clearTimeout(tunda); tunda=setTimeout(()=>$("pratinjau").src=alamat(),400) }
+const skala=()=>$("pratinjau").style.transform=`scale(${$("kotak").clientWidth/1920})`;
+// setiap overlay punya preset sendiri
+const PRESET={
+ "index.html":{warna:"#ff2f5c",judul:"Joki|Wuthering Waves",promo:"Joki JAYY Wuthering Waves",layanan:"Farm Astrite, quest, eksplorasi, dan Tower of Adversity",cta:"Order lewat DM, link ada di bio",tab:"Sheet1"},
+ "silver-palace.html":{warna:"#ff6a2a",judul:"Joki|Silver Palace",promo:"Jayy Joki Silver Palace",layanan:"Quest story, farming harian, dan eksplorasi",cta:"Order lewat DM, link ada di bio",tab:"SilverPalace"}};
+let aktif="index.html";
+const baca=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const tulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function simpan(){
+  const d={}; for(const e of f.elements) d[e.name||e.id]=e.type==="checkbox"?e.checked:e.value;
+  tulis("preset:"+aktif,d);
+}
+function pilih(nama){
+  aktif=PRESET[nama]?nama:"index.html"; f.reset();
+  for(const k of ["judul","promo","layanan","cta","tab"]) f.elements[k].placeholder=PRESET[aktif][k];
+  f.elements.warna.value=PRESET[aktif].warna;
+  const d=baca("preset:"+aktif);
+  if(d) for(const e of f.elements){const v=d[e.name||e.id]; if(v!==undefined) e.type==="checkbox"?e.checked=v:e.value=v}
+  for(const t of $("tab").children) t.className=t.dataset.f===aktif?"aktif":"";
+  tulis("tabAktif",aktif); perbarui();
+}
+for(const t of $("tab").children) t.onclick=()=>{if($("status").textContent.startsWith("Menunggu")) kirim(); pilih(t.dataset.f)};
+f.addEventListener("input",e=>{if(e.target.name==="warna")$("pakaiwarna").checked=true; simpan(); perbarui(); kirimNanti()});
+f.addEventListener("submit",e=>e.preventDefault());
+$("kirim").onclick=kirim;
+$("salin").onclick=()=>{kirim(); $("link").select(); navigator.clipboard?.writeText($("link").value).catch(()=>document.execCommand("copy")); $("salin").textContent="Tersalin"; setTimeout(()=>$("salin").textContent="Salin link",1500)};
+$("ulang").onclick=()=>{try{localStorage.removeItem("preset:"+aktif)}catch(e){} pilih(aktif); kirim()};
+addEventListener("resize",skala); skala(); pilih(baca("tabAktif")||"index.html");
 })();
 </script>
 <script>
