@@ -1,0 +1,49 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control Overlay Joki</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#17131a;color:#eee;font:15px system-ui,sans-serif;max-width:1000px;margin:auto}
+h1{font-size:22px}#kotak{width:100%;aspect-ratio:1920/300;overflow:hidden;border:1px solid #555}iframe{width:1920px;height:300px;border:0;transform-origin:0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:16px 0}
+label{display:block}input:not([type=checkbox]),select{width:100%;margin-top:4px;padding:8px;background:#241e28;color:#eee;border:1px solid #555;border-radius:4px}
+input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor:pointer}small{color:#aaa}
+</style></head><body>
+<h1>Control Overlay Joki</h1>
+<div id="kotak"><iframe id="pratinjau" title="Pratinjau overlay"></iframe></div>
+<form id="f" class="grid">
+<label>Overlay<select name="file"><option value="index.html">Wuthering Waves</option><option value="silver-palace.html">Silver Palace</option></select></label>
+<label>Judul kiri <small>(| untuk baris baru)</small><input name="judul" placeholder="bawaan"></label>
+<label>Judul promosi<input name="promo" placeholder="bawaan"></label>
+<label>Daftar layanan<input name="layanan" placeholder="bawaan"></label>
+<label>Ajakan order<input name="cta" placeholder="bawaan"></label>
+<label>Nama tab sheet<input name="tab" placeholder="bawaan"></label>
+<label><input type="checkbox" id="pakaiwarna"> Ganti warna<input type="color" name="warna" value="#ff2f5c"></label>
+<label>Lama antrian (detik)<input type="number" name="antri" min="3" value="15"></label>
+<label>Lama promosi (detik)<input type="number" name="dpromo" min="3" value="8"></label>
+<label>Gerak rambut<input type="range" name="rambut" min="0" max="2" step="0.1" value="1"></label>
+<label><input type="checkbox" name="nyala" checked> Efek menyala</label>
+<label><input type="checkbox" name="kelopak" checked> Kelopak jatuh</label>
+<label><input type="checkbox" name="transisi" checked> Transisi ke promosi</label>
+</form>
+<label>Link untuk OBS<input id="link" readonly></label>
+<button id="salin">Salin link</button><button id="ulang">Kembali ke bawaan</button>
+<p><small>Tempel link ke Browser Source OBS (1920x300). Setiap mengubah pengaturan, salin dan tempel lagi.</small></p>
+<script>
+const f=document.getElementById("f"), $=id=>document.getElementById(id);
+const bawaan={antri:"15",dpromo:"8",rambut:"1"};
+function alamat(){
+  const q=new URLSearchParams();
+  for(const k of ["judul","promo","layanan","cta","tab","antri","dpromo","rambut"]){const v=f.elements[k].value.trim(); if(v && v!==bawaan[k]) q.set(k,v)}
+  for(const k of ["nyala","kelopak","transisi"]) if(!f.elements[k].checked) q.set(k,"0");
+  if($("pakaiwarna").checked) q.set("warna",f.elements.warna.value.slice(1));
+  const u=new URL(f.elements.file.value,location.href); u.search=q; return u.href;
+}
+let tunda;
+function perbarui(){ $("link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("pratinjau").src=alamat(),400) }
+const skala=()=>$("pratinjau").style.transform=`scale(${$("kotak").clientWidth/1920})`;
+function simpan(){try{localStorage.setItem("ctl",JSON.stringify([...f.elements].map(e=>e.type==="checkbox"?e.checked:e.value)))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem("ctl")); if(d) [...f.elements].forEach((e,i)=>e.type==="checkbox"?e.checked=d[i]:e.value=d[i])}catch(e){}
+f.addEventListener("input",e=>{if(e.target.name==="warna")$("pakaiwarna").checked=true; simpan(); perbarui()});
+f.addEventListener("submit",e=>e.preventDefault());
+$("salin").onclick=()=>{$("link").select(); navigator.clipboard?.writeText($("link").value).catch(()=>document.execCommand("copy")); $("salin").textContent="Tersalin"; setTimeout(()=>$("salin").textContent="Salin link",1500)};
+$("ulang").onclick=()=>{f.reset(); simpan(); perbarui()};
+addEventListener("resize",skala); skala(); perbarui();
+</script></body></html>
