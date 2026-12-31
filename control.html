@@ -5,11 +5,13 @@ h1{font-size:22px}#kotak{width:100%;aspect-ratio:1920/300;overflow:hidden;border
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:16px 0}
 label{display:block}input:not([type=checkbox]),select{width:100%;margin-top:4px;padding:8px;background:#241e28;color:#eee;border:1px solid #555;border-radius:4px}
 input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor:pointer}small{color:#aaa}
+#tab{margin-bottom:10px}#tab button{background:#241e28;color:#aaa;border:1px solid #555;border-radius:4px}#tab button.aktif{color:#fff;border-color:#fff;font-weight:700}
 </style></head><body>
 <h1>Control Overlay Joki</h1>
+<div id="tab"><button type="button" data-f="index.html">Wuthering Waves</button><button type="button" data-f="silver-palace.html">Silver Palace</button></div>
 <div id="kotak"><iframe id="pratinjau" title="Pratinjau overlay"></iframe></div>
 <form id="f" class="grid">
-<label>Overlay<select name="file"><option value="index.html">Wuthering Waves</option><option value="silver-palace.html">Silver Palace</option></select></label>
+
 <label>Judul kiri <small>(| untuk baris baru)</small><input name="judul" placeholder="bawaan"></label>
 <label>Judul promosi<input name="promo" placeholder="bawaan"></label>
 <label>Daftar layanan<input name="layanan" placeholder="bawaan"></label>
@@ -24,7 +26,7 @@ input[type=color]{height:38px}button{padding:10px 16px;margin:8px 8px 0 0;cursor
 <label><input type="checkbox" name="transisi" checked> Transisi ke promosi</label>
 </form>
 <label>Link untuk OBS<input id="link" readonly></label>
-<button id="salin">Salin link</button><button id="ulang">Kembali ke bawaan</button>
+<button id="salin">Salin link</button><button id="ulang">Reset preset ini</button>
 <p><small>Tempel link ke Browser Source OBS (1920x300). Setiap mengubah pengaturan, salin dan tempel lagi.</small></p>
 <script>
 const f=document.getElementById("f"), $=id=>document.getElementById(id);
@@ -34,16 +36,35 @@ function alamat(){
   for(const k of ["judul","promo","layanan","cta","tab","antri","dpromo","rambut"]){const v=f.elements[k].value.trim(); if(v && v!==bawaan[k]) q.set(k,v)}
   for(const k of ["nyala","kelopak","transisi"]) if(!f.elements[k].checked) q.set(k,"0");
   if($("pakaiwarna").checked) q.set("warna",f.elements.warna.value.slice(1));
-  const u=new URL(f.elements.file.value,location.href); u.search=q; return u.href;
+  const u=new URL(aktif,location.href); u.search=q; return u.href;
 }
 let tunda;
 function perbarui(){ $("link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("pratinjau").src=alamat(),400) }
 const skala=()=>$("pratinjau").style.transform=`scale(${$("kotak").clientWidth/1920})`;
-function simpan(){try{localStorage.setItem("ctl",JSON.stringify([...f.elements].map(e=>e.type==="checkbox"?e.checked:e.value)))}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem("ctl")); if(d) [...f.elements].forEach((e,i)=>e.type==="checkbox"?e.checked=d[i]:e.value=d[i])}catch(e){}
+// setiap overlay punya preset sendiri
+const PRESET={
+ "index.html":{warna:"#ff2f5c",judul:"Joki|Wuthering Waves",promo:"Joki JAYY Wuthering Waves",layanan:"Farm Astrite, quest, eksplorasi, dan Tower of Adversity",cta:"Order lewat DM, link ada di bio",tab:"Sheet1"},
+ "silver-palace.html":{warna:"#ff6a2a",judul:"Joki|Silver Palace",promo:"Jayy Joki Silver Palace",layanan:"Quest story, farming harian, dan eksplorasi",cta:"Order lewat DM, link ada di bio",tab:"SilverPalace"}};
+let aktif="index.html";
+const baca=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const tulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function simpan(){
+  const d={}; for(const e of f.elements) d[e.name||e.id]=e.type==="checkbox"?e.checked:e.value;
+  tulis("preset:"+aktif,d);
+}
+function pilih(nama){
+  aktif=PRESET[nama]?nama:"index.html"; f.reset();
+  for(const k of ["judul","promo","layanan","cta","tab"]) f.elements[k].placeholder=PRESET[aktif][k];
+  f.elements.warna.value=PRESET[aktif].warna;
+  const d=baca("preset:"+aktif);
+  if(d) for(const e of f.elements){const v=d[e.name||e.id]; if(v!==undefined) e.type==="checkbox"?e.checked=v:e.value=v}
+  for(const t of $("tab").children) t.className=t.dataset.f===aktif?"aktif":"";
+  tulis("tabAktif",aktif); perbarui();
+}
+for(const t of $("tab").children) t.onclick=()=>pilih(t.dataset.f);
 f.addEventListener("input",e=>{if(e.target.name==="warna")$("pakaiwarna").checked=true; simpan(); perbarui()});
 f.addEventListener("submit",e=>e.preventDefault());
 $("salin").onclick=()=>{$("link").select(); navigator.clipboard?.writeText($("link").value).catch(()=>document.execCommand("copy")); $("salin").textContent="Tersalin"; setTimeout(()=>$("salin").textContent="Salin link",1500)};
-$("ulang").onclick=()=>{f.reset(); simpan(); perbarui()};
-addEventListener("resize",skala); skala(); perbarui();
+$("ulang").onclick=()=>{try{localStorage.removeItem("preset:"+aktif)}catch(e){} pilih(aktif)};
+addEventListener("resize",skala); skala(); pilih(baca("tabAktif")||"index.html");
 </script></body></html>
