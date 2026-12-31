@@ -1,0 +1,43 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control Countdown</title>
+<style>
+*{box-sizing:border-box}body{max-width:760px;margin:auto;padding:20px;background:#17131a;color:#eee;font:15px system-ui,sans-serif}h1{font-size:22px}
+iframe{width:100%;aspect-ratio:4/3;border:1px solid #555}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+label{display:block}input:not([type=checkbox]){width:100%;margin-top:4px;padding:8px;background:#241e28;color:#eee;border:1px solid #555;border-radius:4px}input[type=color]{height:38px}
+button{padding:10px 16px;margin:8px 8px 0 0;cursor:pointer}small{color:#aaa}
+</style></head><body>
+<h1>Control Countdown Istirahat</h1>
+<iframe id="pratinjau" title="Pratinjau countdown"></iframe>
+<form id="f" class="grid">
+<label>Menit<input type="number" name="menit" min="0" value="5"></label>
+<label>Detik<input type="number" name="detik" min="0" max="59" value="0"></label>
+<label>Judul<input name="judul" placeholder="Istirahat Sebentar"></label>
+<label>Pesan<input name="pesan" placeholder="Joki lanjut setelah hitungan selesai"></label>
+<label>Tulisan saat selesai<input name="habis" placeholder="Kita lanjut!"></label>
+<label>Warna<input type="color" name="warna" value="#ff2f5c"></label>
+<label><input type="checkbox" name="kelopak" checked> Kelopak jatuh</label>
+</form>
+<label>Link untuk OBS<input id="link" readonly></label>
+<button id="salin">Salin link</button><button id="coba">Coba 3-2-1</button>
+<p><small>Browser Source OBS: 1440x1080. Centang "Refresh browser when scene becomes active" supaya hitungan mulai dari awal tiap pindah ke scene istirahat.</small></p>
+<script>
+const f=document.getElementById("f"), $=id=>document.getElementById(id);
+function alamat(ganti){
+  const q=new URLSearchParams();
+  for(const e of f.elements){
+    if(e.type==="checkbox"){ if(!e.checked) q.set(e.name,"0") }
+    else if(e.name==="warna"){ if(e.value!=="#ff2f5c") q.set("warna",e.value.slice(1)) }
+    else if(e.value.trim()) q.set(e.name,e.value.trim());
+  }
+  for(const k in ganti) q.set(k,ganti[k]);
+  const u=new URL("countdown.html",location.href); u.search=q; return u.href;
+}
+const simpan=()=>{try{localStorage.setItem("countdown",JSON.stringify([...f.elements].map(e=>e.type==="checkbox"?e.checked:e.value)))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem("countdown")); if(d) [...f.elements].forEach((e,i)=>e.type==="checkbox"?e.checked=d[i]:e.value=d[i])}catch(e){}
+let tunda;
+function perbarui(){ $("link").value=alamat(); clearTimeout(tunda); tunda=setTimeout(()=>$("pratinjau").src=alamat(),400) }
+f.addEventListener("input",()=>{simpan(); perbarui()});
+f.addEventListener("submit",e=>e.preventDefault());
+$("coba").onclick=()=>{clearTimeout(tunda); $("pratinjau").src=alamat({menit:0,detik:5})};
+$("salin").onclick=()=>{$("link").select(); navigator.clipboard?.writeText($("link").value).catch(()=>document.execCommand("copy")); $("salin").textContent="Tersalin"; setTimeout(()=>$("salin").textContent="Salin link",1500)};
+perbarui();
+</script></body></html>
