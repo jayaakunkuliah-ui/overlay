@@ -34,13 +34,16 @@ h2{font-size:18px;margin:26px 0 10px}#k-banner>h2:first-child{margin-top:0}
 <nav id="kategori"><button type="button" data-k="banner">Banner</button><button type="button" data-k="countdown">Countdown istirahat</button></nav>
 <section id="k-banner">
 <h2>Tampilkan di live</h2>
-<div class="baris" id="bn-pilih"><button type="button" data-b="ww">Joki WuWa</button><button type="button" data-b="sp">Silver Palace</button><button type="button" data-b="bt">Beta test</button><button type="button" data-b="auto">Bergantian</button><button type="button" data-b="0">Sembunyikan</button></div>
+<div class="baris" id="bn-pilih"><button type="button" data-b="ww">Joki WuWa</button><button type="button" data-b="sp">Silver Palace</button><button type="button" data-b="bt">Beta test</button><button type="button" data-b="pg">PUBG</button><button type="button" data-b="gi">Genshin Impact</button><button type="button" data-b="pp">Petit Planet</button><button type="button" data-b="auto">Bergantian</button><button type="button" data-b="0">Sembunyikan</button></div>
 <p class="status" id="bn-status" role="status">Klik banner untuk menggantinya di live</p>
 <form id="bn-f" class="grid" autocomplete="off">
 <fieldset id="bn-giliran" hidden><legend>Banner yang ikut, dan lamanya (detik)</legend>
 <div><label><input type="checkbox" name="i-ww" checked> Joki WuWa</label><input type="number" name="l-ww" min="5" max="3600" value="24" aria-label="Lama Joki WuWa dalam detik"></div>
 <div><label><input type="checkbox" name="i-sp" checked> Silver Palace</label><input type="number" name="l-sp" min="5" max="3600" value="24" aria-label="Lama Silver Palace dalam detik"></div>
 <div><label><input type="checkbox" name="i-bt" checked> Beta test</label><input type="number" name="l-bt" min="5" max="3600" value="20" aria-label="Lama Beta test dalam detik"></div>
+<div><label><input type="checkbox" name="i-pg"> PUBG</label><input type="number" name="l-pg" min="5" max="3600" value="40" aria-label="Lama PUBG dalam detik"></div>
+<div><label><input type="checkbox" name="i-gi"> Genshin Impact</label><input type="number" name="l-gi" min="5" max="3600" value="40" aria-label="Lama Genshin Impact dalam detik"></div>
+<div><label><input type="checkbox" name="i-pp"> Petit Planet</label><input type="number" name="l-pp" min="5" max="3600" value="40" aria-label="Lama Petit Planet dalam detik"></div>
 </fieldset>
 <label>Gaya transisi<select name="gaya"><option value="bilah">Bilah</option><option value="tirai">Tirai cahaya</option><option value="geser">Geser</option><option value="pudar">Pudar</option><option value="acak">Acak</option></select></label>
 </form>
@@ -48,7 +51,7 @@ h2{font-size:18px;margin:26px 0 10px}#k-banner>h2:first-child{margin-top:0}
 <button type="button" id="bn-salin">Salin link</button>
 <p><small>Source 1920x300. Link ini sama dengan link overlay WuWa sebelumnya, jadi kalau itu sudah terpasang cukup dimuat ulang. Kode sambungannya diatur di Countdown istirahat. Jangan bagikan link ini.</small></p>
 <h2>Atur isi banner</h2>
-<div id="tab"><button type="button" data-f="ww">Joki WuWa</button><button type="button" data-f="sp">Silver Palace</button><button type="button" data-f="bt">Beta test</button></div>
+<div id="tab"><button type="button" data-f="ww">Joki WuWa</button><button type="button" data-f="sp">Silver Palace</button><button type="button" data-f="bt">Beta test</button><button type="button" data-f="pg">PUBG</button><button type="button" data-f="gi">Genshin</button><button type="button" data-f="pp">Petit Planet</button></div>
 <div id="atas"><div id="geser"><div id="kotak"><iframe id="pratinjau" title="Pratinjau banner"></iframe></div></div>
 <p class="status" id="status" role="status">Perubahan otomatis dikirim ke overlay</p></div>
 <form id="f" class="grid">
@@ -89,6 +92,22 @@ h2{font-size:18px;margin:26px 0 10px}#k-banner>h2:first-child{margin-top:0}
 <label><input type="checkbox" name="serpih" checked> Serpihan es saat disorot</label>
 </form>
 </div>
+<form id="g-f" class="grid" autocomplete="off" hidden>
+<label>Judul<input name="judul" maxlength="40"></label>
+<label data-u="pg gi">Nama <small>(- untuk sembunyikan)</small><input name="nama" maxlength="24" placeholder="Jayy"></label>
+<label>Kalimat 1 <small>(- untuk lewati)</small><input name="p1" maxlength="60"></label>
+<label>Kalimat 2<input name="p2" maxlength="60"></label>
+<label>Kalimat 3<input name="p3" maxlength="60"></label>
+<label>Kalimat 4<input name="p4" maxlength="60" placeholder="tidak dipakai"></label>
+<label>Lama tiap kalimat (detik)<input type="number" name="lama" min="4" max="120" value="9"></label>
+<label data-u="gi pp">Suasana<select name="suasana"><option value="auto">Berganti sendiri</option><option value="siang">Siang</option><option value="senja">Senja</option><option value="malam">Malam</option></select></label>
+<label data-u="pg gi">Kekuatan angin <output></output><input type="range" name="angin" min="0" max="2" step="0.1" value="1"></label>
+<label data-u="pp">Kecepatan planet <output></output><input type="range" name="putar" min="0" max="2.5" step="0.1" value="1"></label>
+<label data-u="gi"><input type="checkbox" name="elemen" checked> Tujuh elemen melintas</label>
+<label data-u="pg"><input type="checkbox" name="seru" checked> Wajan dan ayam</label>
+<label data-u="pg"><input type="checkbox" name="zona" checked> Zona biru</label>
+<label data-u="pg"><input type="checkbox" name="jip" checked> Jip melintas</label>
+</form>
 <button type="button" id="kirim">Kirim ulang</button><button type="button" id="ulang">Reset preset ini</button>
 </section>
 <section id="k-countdown" hidden>
@@ -119,7 +138,7 @@ const pusat=(()=>{
   let jalur, kode="", tunggu={};
   const pasang=k=>{
     if(k===kode||!/^[a-z0-9]{8,40}$/i.test(k)) return; kode=k; jalur?.tutup(); jalur=bukaJalur(k);
-    for(const s of ["cd","bn","ww","sp","bt"]) jalur.dengar(s+"-ack",a=>tunggu[s]?.(a.id));
+    for(const s of ["cd","bn","ww","sp","bt","pg","gi","pp"]) jalur.dengar(s+"-ack",a=>tunggu[s]?.(a.id));
   };
   return {pasang, async kirim(s,o,lapor){
     lapor("mengirim..."); let dijawab=false;
@@ -199,8 +218,8 @@ const nilai=e=>e.type==="checkbox"?e.checked:e.value, isian=f=>Object.fromEntrie
 const isikan=(f,d)=>{f.reset(); if(d) for(const e of f.elements){const v=d[e.name||e.id]; if((e.name||e.id)&&v!==undefined) e.type==="checkbox"?e.checked=v:e.value=v}};
 
 // ---- isi tiap banner. Kunci simpanan lama dipertahankan supaya preset yang sudah dibuat tetap ada ----
-const fj=$("f"), fb=$("bt-f"), TANDA=["x","x","v"], NAMA=["Amethyst","Anna","Lucielle"];
-fj.reset(); fb.reset(); const asalJ=isian(fj), asalB=isian(fb);
+const fj=$("f"), fb=$("bt-f"), fg=$("g-f"), TANDA=["x","x","v"], NAMA=["Amethyst","Anna","Lucielle"];
+fj.reset(); fb.reset(); fg.reset(); const asalJ=isian(fj), asalB=isian(fb), asalG=isian(fg);
 function paramJoki(v){   // hanya yang berbeda dari bawaan yang dikirim
   const q=new URLSearchParams();
   for(const k of ["judul","promo","layanan","cta","tab","antri","dpromo","rambut"]){const x=(v[k]||"").trim(); if(x&&x!==asalJ[k]) q.set(k,x)}
@@ -216,10 +235,18 @@ function paramBeta(v){
   if(v.warna&&v.warna!==asalB.warna) q.set("warna",v.warna.slice(1));
   if(v.sorot&&v.sorot!=="auto") q.set("sorot",v.sorot); return q.toString();
 }
+function paramGame(v){
+  const q=new URLSearchParams();
+  for(const k of ["judul","nama","p1","p2","p3","p4","lama","suasana","angin","putar"]){const x=(v[k]||"").trim(); if(x&&x!==asalG[k]) q.set(k,x)}
+  for(const k of ["elemen","seru","zona","jip"]) if(v[k]===false) q.set(k,"0"); return q.toString();
+}
 const B={
  ww:{nama:"Joki WuWa",file:"wuwa.html",kunci:"preset:index.html",form:fj,param:paramJoki,warna:"#ff2f5c",contoh:{judul:"Joki|Wuthering Waves",promo:"Joki JAYY Wuthering Waves",layanan:"Farm Astrite, quest, eksplorasi, dan Tower of Adversity",cta:"Order lewat DM, link ada di bio",tab:"Sheet1"}},
  sp:{nama:"Silver Palace",file:"silver-palace.html",kunci:"preset:silver-palace.html",form:fj,param:paramJoki,warna:"#ff6a2a",contoh:{judul:"Joki|Silver Palace",promo:"Jayy Joki Silver Palace",layanan:"Quest story, farming harian, dan eksplorasi",cta:"Order lewat DM, link ada di bio",tab:"SilverPalace"}},
- bt:{nama:"Beta test",file:"beta-test.html",kunci:"preset:beta",form:fb,param:paramBeta}};
+ bt:{nama:"Beta test",file:"beta-test.html",kunci:"preset:beta",form:fb,param:paramBeta},
+ pg:{nama:"PUBG",file:"pubg.html",kunci:"preset:pubg",form:fg,param:paramGame,contoh:{judul:"PUBG",p1:"Main santai, ga open joki",p2:"Turun di mana? Tulis di chat",p3:"Follow biar ga ketinggalan live"}},
+ gi:{nama:"Genshin Impact",file:"genshin.html",kunci:"preset:genshin",form:fg,param:paramGame,contoh:{judul:"Genshin Impact",p1:"Hari ini main santai, ga open joki",p2:"Kalian mulai main dari versi berapa?",p3:"Follow dulu biar ga ketinggalan live"}},
+ pp:{nama:"Petit Planet",file:"petit-planet.html",kunci:"preset:petit-planet",form:fg,param:paramGame,contoh:{judul:"Petit Planet",p1:"Jayy main santai, ga open joki",p2:"Planet kalian namanya apa?",p3:"Follow biar ga ketinggalan live"}}};
 let aktif="ww", sorotan="auto", siap=false, terbuka=false, tunda=0, nomor=0;
 const isianAktif=()=>({...isian(B[aktif].form),...(aktif==="bt"?{sorot:sorotan}:{})}), parameter=()=>B[aktif].param(isianAktif());
 function segarkan(){   // keterangan di form dan pratinjau
@@ -228,6 +255,7 @@ function segarkan(){   // keterangan di form dan pratinjau
     for(const b of $("bt-sorot").querySelectorAll("button")){const i="123".indexOf(b.dataset.s); if(i>=0) b.textContent=n[i]; b.setAttribute("aria-pressed",b.dataset.s===sorotan)}
     for(const [k,x] of [["rambut","x"],["jedakedip"," detik"],["lajukedip","x"]]) F[k].closest("label").querySelector("output").textContent=F[k].value.replace(".",",")+x;
   }
+  if(B[aktif].form===fg) for(const k of ["angin","putar"]) fg.elements[k].closest("label").querySelector("output").textContent=fg.elements[k].value.replace(".",",")+"x";
   if(siap) p.contentWindow.postMessage({q:parameter()},"*");
 }
 const saluran=(k,q,lapor)=>pusat.kirim(k,{id:Date.now(),q},lapor);
@@ -239,20 +267,24 @@ function berubah(langsung){
   tulis(B[aktif].kunci,isianAktif()); segarkan(); if(langsung) return kirim();
   $("status").textContent="Menunggu selesai mengubah..."; clearTimeout(tunda); tunda=setTimeout(kirim,1000);
 }
-const skala=()=>p.style.transform=`scale(${$("kotak").clientWidth/1920})`, lihat=kanan=>$("geser").scrollTo({left:kanan?9999:0,behavior:"smooth"});
+const skala=()=>p.style.transform=`scale(${$("kotak").clientWidth/1920})`, lihat=kanan=>$("geser").scrollTo({left:kanan?9999:0,behavior:"smooth"}), lihatTengah=x=>$("geser").scrollTo({left:x*$("kotak").clientWidth-$("geser").clientWidth/2,behavior:"smooth"});
 function bukaPratinjau(){ siap=false; p.onload=()=>{siap=true; segarkan()}; p.src=B[aktif].file+"?preview=1&"+parameter(); skala() }
 function atur(k){   // pilih banner yang diatur isinya
   if(tunda) kirim(); const b=B[aktif=B[k]?k:"ww"], d=baca(b.kunci); tulis("tabAktif",aktif);
-  isikan(b.form,d); sorotan=d?.sorot||"auto"; fj.hidden=aktif==="bt"; $("isi-bt").hidden=aktif!=="bt";
-  if(b.contoh){for(const x in b.contoh) fj.elements[x].placeholder=b.contoh[x]; if(!d?.pakaiwarna) fj.elements.warna.value=b.warna}
+  isikan(b.form,d); sorotan=d?.sorot||"auto"; fj.hidden=b.form!==fj; $("isi-bt").hidden=b.form!==fb; fg.hidden=b.form!==fg;
+  if(b.form===fg){for(const e of fg.querySelectorAll("[data-u]")) e.hidden=!e.dataset.u.split(" ").includes(aktif); fg.querySelector("[value=senja]").hidden=fg.querySelector("[value=senja]").disabled=aktif!=="gi"}
+  if(b.contoh) for(const x in b.contoh) b.form.elements[x].placeholder=b.contoh[x]; if(b.warna&&!d?.pakaiwarna) fj.elements.warna.value=b.warna;
   for(const t of $("tab").children) t.className=t.dataset.f===aktif?"aktif":"";
-  $("status").textContent="Perubahan otomatis dikirim ke overlay"; lihat(false); segarkan(); if(terbuka) bukaPratinjau();
+  $("status").textContent="Perubahan otomatis dikirim ke overlay"; if(aktif==="gi") lihatTengah(.504); else lihat(false); segarkan(); if(terbuka) bukaPratinjau();
 }
 for(const t of $("tab").children) t.onclick=()=>atur(t.dataset.f);
 fj.addEventListener("input",e=>{if(e.target.name==="warna") $("pakaiwarna").checked=true; berubah(false)});
-fb.addEventListener("input",()=>berubah(false));
+fb.addEventListener("input",()=>berubah(false)); fg.addEventListener("input",()=>berubah(false));
 fb.addEventListener("focusin",e=>lihat(/^(n\d|lama|rambut|kedip|jedakedip|lajukedip|serpih)$/.test(e.target.name)));
-for(const f of [fj,fb,$("bn-f")]) f.addEventListener("submit",e=>e.preventDefault());
+fg.addEventListener("focusin",e=>{   // pratinjau bergeser ke bagian yang sedang diubah
+  const n=e.target.name; if(aktif==="gi"||aktif==="pg"&&/^(nama|p\d|lama|seru)$/.test(n)) lihatTengah(.504); else if(/^(zona|putar|suasana)$/.test(n)) lihatTengah(.8); else lihat(false);
+});
+for(const f of [fj,fb,fg,$("bn-f")]) f.addEventListener("submit",e=>e.preventDefault());
 for(const b of $("bt-sorot").querySelectorAll("button")) b.onclick=()=>{sorotan=b.dataset.s; lihat(true); berubah(true)};
 $("kirim").onclick=kirim;
 $("ulang").onclick=()=>{try{localStorage.removeItem(B[aktif].kunci)}catch(e){} atur(aktif); kirim()};

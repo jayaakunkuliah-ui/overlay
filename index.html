@@ -10,7 +10,7 @@ iframe{visibility:hidden}canvas{z-index:3;pointer-events:none}
 <script>
 // Satu link untuk semua banner. Banner yang tampil dipilih dari web control, pergantiannya memakai transisi.
 const PARAM=new URLSearchParams(location.search), KODE=/^[a-z0-9]{8,40}$/i.test(PARAM.get("kode")||"")?PARAM.get("kode"):"";
-const FILE={ww:"wuwa.html",sp:"silver-palace.html",bt:"beta-test.html"}, NAMA={ww:"Joki WuWa",sp:"Silver Palace",bt:"Beta test"};
+const FILE={ww:"wuwa.html",sp:"silver-palace.html",bt:"beta-test.html",pg:"pubg.html",gi:"genshin.html",pp:"petit-planet.html"}, NAMA={ww:"Joki WuWa",sp:"Silver Palace",bt:"Beta test",pg:"PUBG",gi:"Genshin Impact",pp:"Petit Planet"};
 const $=id=>document.getElementById(id), jeda=ms=>new Promise(r=>setTimeout(r,ms));
 window.PANGGUNG=true;
 
@@ -136,8 +136,13 @@ else {
     atur={t:c.id,q:c.q}; try{localStorage.setItem("atur-bn"+KODE,JSON.stringify(atur))}catch(e){}
     jalankan();
   });
+  // banner game baru dimuat saat dipilih; sebelum itu pengaturannya dicatat di sini
+  for(const k of ["pg","gi","pp"]) if(!bingkai[k]) jalurBersama.dengar(k,c=>{
+    jalurBersama.kirim(k+"-ack",{id:c.id}); if(typeof c.q!=="string") return;
+    try{const s="atur-"+k+KODE, l=JSON.parse(localStorage.getItem(s)); if(!l||c.id>l.t) localStorage.setItem(s,JSON.stringify({t:c.id,q:c.q}))}catch(e){}
+  });
   jalankan();
   if(setelan().pilih==="0"){const e=document.createElement("div"); e.id="tanda"; e.textContent="Banner disembunyikan. Pilih banner di web control"; document.body.append(e); setTimeout(()=>e.remove(),8000)}
-  setTimeout(async()=>{for(const k in FILE) await muat(k)},5000);   // sisanya disiapkan di belakang
+  setTimeout(async()=>{for(const k of ["ww","sp","bt"]) await muat(k)},5000);   // banner joki disiapkan di belakang
 }
 </script></body></html>
