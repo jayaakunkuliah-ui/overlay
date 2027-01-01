@@ -103,7 +103,10 @@ h2{font-size:18px;margin:26px 0 10px}#k-banner>h2:first-child{margin-top:0}
 <label data-u="gi pp">Suasana<select name="suasana"><option value="auto">Berganti sendiri</option><option value="siang">Siang</option><option value="senja">Senja</option><option value="malam">Malam</option></select></label>
 <label data-u="pg gi">Kekuatan angin <output></output><input type="range" name="angin" min="0" max="2" step="0.1" value="1"></label>
 <label data-u="pp">Kecepatan planet <output></output><input type="range" name="putar" min="0" max="2.5" step="0.1" value="1"></label>
-<label data-u="gi"><input type="checkbox" name="elemen" checked> Tujuh elemen melintas</label>
+<label data-u="gi">Kibasan rambut <output></output><input type="range" name="rambut" min="0" max="2" step="0.1" value="1"></label>
+<label data-u="gi"><input type="checkbox" name="tokoh" checked> Tampilkan karakter</label>
+<label data-u="gi"><input type="checkbox" name="kedip" checked> Karakter berkedip</label>
+<label data-u="gi"><input type="checkbox" name="elemen" checked> Serpihan es melintas</label>
 <label data-u="pg"><input type="checkbox" name="seru" checked> Wajan dan ayam</label>
 <label data-u="pg"><input type="checkbox" name="zona" checked> Zona biru</label>
 <label data-u="pg"><input type="checkbox" name="jip" checked> Jip melintas</label>
@@ -237,8 +240,8 @@ function paramBeta(v){
 }
 function paramGame(v){
   const q=new URLSearchParams();
-  for(const k of ["judul","nama","p1","p2","p3","p4","lama","suasana","angin","putar"]){const x=(v[k]||"").trim(); if(x&&x!==asalG[k]) q.set(k,x)}
-  for(const k of ["elemen","seru","zona","jip"]) if(v[k]===false) q.set(k,"0"); return q.toString();
+  for(const k of ["judul","nama","p1","p2","p3","p4","lama","suasana","angin","putar","rambut"]){const x=(v[k]||"").trim(); if(x&&x!==asalG[k]) q.set(k,x)}
+  for(const k of ["elemen","tokoh","kedip","seru","zona","jip"]) if(v[k]===false) q.set(k,"0"); return q.toString();
 }
 const B={
  ww:{nama:"Joki WuWa",file:"wuwa.html",kunci:"preset:index.html",form:fj,param:paramJoki,warna:"#ff2f5c",contoh:{judul:"Joki|Wuthering Waves",promo:"Joki JAYY Wuthering Waves",layanan:"Farm Astrite, quest, eksplorasi, dan Tower of Adversity",cta:"Order lewat DM, link ada di bio",tab:"Sheet1"}},
@@ -255,7 +258,7 @@ function segarkan(){   // keterangan di form dan pratinjau
     for(const b of $("bt-sorot").querySelectorAll("button")){const i="123".indexOf(b.dataset.s); if(i>=0) b.textContent=n[i]; b.setAttribute("aria-pressed",b.dataset.s===sorotan)}
     for(const [k,x] of [["rambut","x"],["jedakedip"," detik"],["lajukedip","x"]]) F[k].closest("label").querySelector("output").textContent=F[k].value.replace(".",",")+x;
   }
-  if(B[aktif].form===fg) for(const k of ["angin","putar"]) fg.elements[k].closest("label").querySelector("output").textContent=fg.elements[k].value.replace(".",",")+"x";
+  if(B[aktif].form===fg) for(const k of ["angin","putar","rambut"]) fg.elements[k].closest("label").querySelector("output").textContent=fg.elements[k].value.replace(".",",")+"x";
   if(siap) p.contentWindow.postMessage({q:parameter()},"*");
 }
 const saluran=(k,q,lapor)=>pusat.kirim(k,{id:Date.now(),q},lapor);
@@ -275,14 +278,14 @@ function atur(k){   // pilih banner yang diatur isinya
   if(b.form===fg){for(const e of fg.querySelectorAll("[data-u]")) e.hidden=!e.dataset.u.split(" ").includes(aktif); fg.querySelector("[value=senja]").hidden=fg.querySelector("[value=senja]").disabled=aktif!=="gi"}
   if(b.contoh) for(const x in b.contoh) b.form.elements[x].placeholder=b.contoh[x]; if(b.warna&&!d?.pakaiwarna) fj.elements.warna.value=b.warna;
   for(const t of $("tab").children) t.className=t.dataset.f===aktif?"aktif":"";
-  $("status").textContent="Perubahan otomatis dikirim ke overlay"; if(aktif==="gi") lihatTengah(.504); else lihat(false); segarkan(); if(terbuka) bukaPratinjau();
+  $("status").textContent="Perubahan otomatis dikirim ke overlay"; if(aktif==="gi") lihatTengah(.47); else lihat(false); segarkan(); if(terbuka) bukaPratinjau();
 }
 for(const t of $("tab").children) t.onclick=()=>atur(t.dataset.f);
 fj.addEventListener("input",e=>{if(e.target.name==="warna") $("pakaiwarna").checked=true; berubah(false)});
 fb.addEventListener("input",()=>berubah(false)); fg.addEventListener("input",()=>berubah(false));
 fb.addEventListener("focusin",e=>lihat(/^(n\d|lama|rambut|kedip|jedakedip|lajukedip|serpih)$/.test(e.target.name)));
 fg.addEventListener("focusin",e=>{   // pratinjau bergeser ke bagian yang sedang diubah
-  const n=e.target.name; if(aktif==="gi"||aktif==="pg"&&/^(nama|p\d|lama|seru)$/.test(n)) lihatTengah(.504); else if(/^(zona|putar|suasana)$/.test(n)) lihatTengah(.8); else lihat(false);
+  const n=e.target.name; if(/^(rambut|kedip|tokoh)$/.test(n)) lihatTengah(.855); else if(aktif==="gi"||aktif==="pg"&&/^(nama|p\d|lama|seru)$/.test(n)) lihatTengah(.504); else if(/^(zona|putar|suasana)$/.test(n)) lihatTengah(.8); else lihat(false);
 });
 for(const f of [fj,fb,fg,$("bn-f")]) f.addEventListener("submit",e=>e.preventDefault());
 for(const b of $("bt-sorot").querySelectorAll("button")) b.onclick=()=>{sorotan=b.dataset.s; lihat(true); berubah(true)};
