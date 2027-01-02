@@ -18,7 +18,7 @@ window.PANGGUNG=true;
 const bingkai={};
 function muat(k){
   if(bingkai[k]) return bingkai[k];
-  const f=document.createElement("iframe"); f.title=NAMA[k]; f.src=FILE[k]+"?kode="+KODE;
+  const f=document.createElement("iframe"); f.title=NAMA[k]; f.src=FILE[k]+"?kode="+KODE+"&segar="+Math.floor(Date.now()/6e4);   // selalu ambil versi terbaru, bukan simpanan browser
   bingkai[k]=new Promise(r=>{
     const selesai=ok=>{clearTimeout(jam); f.onload=null; if(!ok){f.remove(); delete bingkai[k]} r(ok?f:null)}, jam=setTimeout(()=>selesai(false),20000);
     f.onload=async()=>{

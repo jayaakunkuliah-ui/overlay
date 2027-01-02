@@ -106,7 +106,7 @@ h2{font-size:18px;margin:26px 0 10px}#k-banner>h2:first-child{margin-top:0}
 <label data-u="gi">Kibasan rambut <output></output><input type="range" name="rambut" min="0" max="2" step="0.1" value="1"></label>
 <label data-u="gi"><input type="checkbox" name="tokoh" checked> Tampilkan karakter</label>
 <label data-u="gi"><input type="checkbox" name="kedip" checked> Karakter berkedip</label>
-<label data-u="gi"><input type="checkbox" name="elemen" checked> Serpihan es melintas</label>
+<label data-u="gi"><input type="checkbox" name="elemen" checked> Gelombang saat kalimat berganti</label>
 <label data-u="pg"><input type="checkbox" name="seru" checked> Wajan dan ayam</label>
 <label data-u="pg"><input type="checkbox" name="zona" checked> Zona biru</label>
 <label data-u="pg"><input type="checkbox" name="jip" checked> Jip melintas</label>
@@ -271,21 +271,21 @@ function berubah(langsung){
   $("status").textContent="Menunggu selesai mengubah..."; clearTimeout(tunda); tunda=setTimeout(kirim,1000);
 }
 const skala=()=>p.style.transform=`scale(${$("kotak").clientWidth/1920})`, lihat=kanan=>$("geser").scrollTo({left:kanan?9999:0,behavior:"smooth"}), lihatTengah=x=>$("geser").scrollTo({left:x*$("kotak").clientWidth-$("geser").clientWidth/2,behavior:"smooth"});
-function bukaPratinjau(){ siap=false; p.onload=()=>{siap=true; segarkan()}; p.src=B[aktif].file+"?preview=1&"+parameter(); skala() }
+function bukaPratinjau(){ siap=false; p.onload=()=>{siap=true; segarkan()}; p.src=B[aktif].file+"?preview=1&segar="+Math.floor(Date.now()/6e4)+"&"+parameter(); skala() }
 function atur(k){   // pilih banner yang diatur isinya
   if(tunda) kirim(); const b=B[aktif=B[k]?k:"ww"], d=baca(b.kunci); tulis("tabAktif",aktif);
   isikan(b.form,d); sorotan=d?.sorot||"auto"; fj.hidden=b.form!==fj; $("isi-bt").hidden=b.form!==fb; fg.hidden=b.form!==fg;
   if(b.form===fg){for(const e of fg.querySelectorAll("[data-u]")) e.hidden=!e.dataset.u.split(" ").includes(aktif); fg.querySelector("[value=senja]").hidden=fg.querySelector("[value=senja]").disabled=aktif!=="gi"}
   if(b.contoh) for(const x in b.contoh) b.form.elements[x].placeholder=b.contoh[x]; if(b.warna&&!d?.pakaiwarna) fj.elements.warna.value=b.warna;
   for(const t of $("tab").children) t.className=t.dataset.f===aktif?"aktif":"";
-  $("status").textContent="Perubahan otomatis dikirim ke overlay"; if(aktif==="gi") lihatTengah(.47); else lihat(false); segarkan(); if(terbuka) bukaPratinjau();
+  $("status").textContent="Perubahan otomatis dikirim ke overlay"; lihat(false); segarkan(); if(terbuka) bukaPratinjau();
 }
 for(const t of $("tab").children) t.onclick=()=>atur(t.dataset.f);
 fj.addEventListener("input",e=>{if(e.target.name==="warna") $("pakaiwarna").checked=true; berubah(false)});
 fb.addEventListener("input",()=>berubah(false)); fg.addEventListener("input",()=>berubah(false));
 fb.addEventListener("focusin",e=>lihat(/^(n\d|lama|rambut|kedip|jedakedip|lajukedip|serpih)$/.test(e.target.name)));
 fg.addEventListener("focusin",e=>{   // pratinjau bergeser ke bagian yang sedang diubah
-  const n=e.target.name; if(/^(rambut|kedip|tokoh)$/.test(n)) lihatTengah(.855); else if(aktif==="gi"||aktif==="pg"&&/^(nama|p\d|lama|seru)$/.test(n)) lihatTengah(.504); else if(/^(zona|putar|suasana)$/.test(n)) lihatTengah(.8); else lihat(false);
+  const n=e.target.name; if(aktif==="gi") /^(rambut|kedip|tokoh|angin|suasana)$/.test(n)?lihatTengah(.833):lihat(false); else if(aktif==="pg"&&/^(nama|p\d|lama|seru)$/.test(n)) lihatTengah(.504); else if(/^(zona|putar|suasana)$/.test(n)) lihatTengah(.8); else lihat(false);
 });
 for(const f of [fj,fb,fg,$("bn-f")]) f.addEventListener("submit",e=>e.preventDefault());
 for(const b of $("bt-sorot").querySelectorAll("button")) b.onclick=()=>{sorotan=b.dataset.s; lihat(true); berubah(true)};
